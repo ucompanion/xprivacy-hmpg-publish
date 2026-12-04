@@ -45,16 +45,18 @@
   box-sizing: border-box;
 }
 
+/* 2026.12.04 수정: 로고 교체(Figma LG6/Header Logo) — 'Privacy' 워드마크 높이 기준 PC 30 / MO 24, x의 긴 획은 아래로 넘치게 둠(클립 금지) */
 .logo {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
+  height: 30rem;
   text-decoration: none;
   flex-shrink: 0;
 
   .logo_img {
-    width: 141.6rem;
-    height: 30rem;
-    object-fit: contain;
+    width: 142.61rem;
+    height: 37.66rem;
+    max-width: none;
     display: block;
   }
 }
@@ -840,6 +842,15 @@ $account-text-inverse-subtle: #f1f3f4; // 미매핑: Figma text/inverse-subtle
    Responsive Media Queries
 -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
+  .logo {
+    height: 24rem;
+
+    .logo_img {
+      width: 114.09rem;
+      height: 30.13rem;
+    }
+  }
+
   .nav,
   .mega {
     display: none;

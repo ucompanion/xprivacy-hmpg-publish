@@ -35,9 +35,9 @@
   margin-bottom: 16rem;
 
   .logo_img {
-    width: 141.6rem;
-    height: 30rem;
-    object-fit: contain;
+    width: 142.61rem; /* Figma LG6/Header Logo (워드마크 30 · x 긴 획 포함 높이 37.66) */
+    height: 37.66rem;
+    max-width: none;
     display: block;
   }
 }

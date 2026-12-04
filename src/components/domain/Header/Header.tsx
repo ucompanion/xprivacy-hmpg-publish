@@ -308,7 +308,7 @@ export const Header: React.FC = () => {
       <div className={styles.container}>
         {/* Logo (Figma facelogo1: 141.6rem x 30rem) */}
         <Link to="/pub/main" className={styles.logo}>
-          <img src="/images/common/logo.png" alt="OFF:ON xPRIVACY" className={styles.logo_img} />
+          <img src="/images/common/logo.png" alt="xPrivacy" className={styles.logo_img} />
         </Link>
 
         {/* GNB (PC Only) */}

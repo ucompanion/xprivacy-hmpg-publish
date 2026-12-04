@@ -9,7 +9,7 @@ export const Footer: React.FC = () => {
         {/* Top Section: Logo & Description */}
         <div className={styles.top_section}>
           <Link to="/pub/main" className={styles.logo}>
-            <img src="/images/common/logo.png" alt="OFF:ON xPRIVACY" className={styles.logo_img} />
+            <img src="/images/common/logo.png" alt="xPrivacy" className={styles.logo_img} />
           </Link>
           <p className={styles.description}>
             AI 기반 정밀탐지로 개인정보 비식별화 및 관리 솔루션.<br />
