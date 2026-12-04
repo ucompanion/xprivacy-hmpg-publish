@@ -267,6 +267,27 @@ function ReviewPlayer() {
     if (v && v.readyState >= 1) setDuration(v.duration);
   }, []);
 
+  // 2026.12.04 수정: 직관적 검수 및 즉시 수정 영상 자동 재생 — 화면에 보일 때 재생, 벗어나면 일시정지(반복 재생)
+  // 사용자가 직접 멈춘 경우에는 다시 보여도 자동으로 재생하지 않고, '움직임 줄이기' 설정에서는 자동 재생하지 않습니다 (브라우저 자동 재생 정책상 muted 필요)
+  const userPaused = useRef(false);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || typeof IntersectionObserver === "undefined") return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!userPaused.current) void v.play().catch(() => undefined);
+        } else {
+          v.pause();
+        }
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
   // 재생 중에는 프레임마다 현재 시간을 읽어 재생 위치가 영상과 어긋나지 않게 합니다
   // (timeupdate는 약 0.25초 간격이라 그대로 쓰면 끊겨 보이고 영상보다 늦습니다)
   useEffect(() => {
@@ -284,8 +305,13 @@ function ReviewPlayer() {
   const toggle = () => {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) void v.play();
-    else v.pause();
+    if (v.paused) {
+      userPaused.current = false;
+      void v.play();
+    } else {
+      userPaused.current = true;
+      v.pause();
+    }
   };
   const seek = (e: MouseEvent<HTMLDivElement>) => {
     const v = videoRef.current;

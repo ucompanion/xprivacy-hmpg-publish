@@ -69,6 +69,7 @@ const HISTORY_DATA: Record<string, { date: string; tag: string; content: string 
   '영상 비식별': [
     { date: '2026.10.07', tag: '[진행중]', content: '페이지 최초 작업' },
     { date: '2026.12.04', tag: '[수정]', content: '직관적 검수 및 즉시 수정 비주얼을 영상 + 타임라인으로 변경 (비식별 구간 강조·재생 위치 싱크)' },
+    { date: '2026.12.04', tag: '[수정]', content: '직관적 검수 및 즉시 수정 영상 자동 재생 (화면에 보일 때 재생·벗어나면 일시정지, 반복)' },
   ],
   '대량·병렬 처리': [
     { date: '2026.10.07', tag: '[진행중]', content: '페이지 최초 작업' },
