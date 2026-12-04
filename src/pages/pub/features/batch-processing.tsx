@@ -18,11 +18,11 @@ interface Item {
   desc: string;
 }
 
-// 1. 대용량 파일 일괄 드래그 앤 드롭 (Figma PC 2281:2751 / Mobile 2286:4167)
+// 1. 대용량 파일 일괄 등록 (Figma PC 5155:10646 / Mobile 5155:10919) — 2026.12.04 수정: 문구·이미지 시안 반영
 const UPLOAD_ITEMS: Item[] = [
   {
     title: "여러 파일 한 번에 등록",
-    desc: "여러 개의 이미지와 영상 파일을 한 번의 드래그 앤 드롭으로 함께 업로드합니다.",
+    desc: "필요한 자료를 여러 개 선택하고 ‘작업공간에 추가’를 누릅니다.",
   },
   {
     title: "이종 파일 포맷 동시 입력 지원",
@@ -74,7 +74,7 @@ function FeatureCopy({
 }: {
   eyebrow: string;
   heading: ReactNode;
-  lead: string;
+  lead: ReactNode;
   items: Item[];
 }) {
   return (
@@ -165,12 +165,19 @@ export default function PubFeaturesBatchProcessing() {
           <div className={styles.split}>
             <Diagram
               name="diagram_upload"
-              alt="여러 폴더의 이미지·영상 파일을 드래그 앤 드롭으로 작업창에 일괄 등록하는 흐름 (설명용 표현)"
+              alt="공유 라이브러리에서 추가할 파일을 선택하는 화면"
             />
             <FeatureCopy
               eyebrow="UPLOAD"
-              heading="대용량 파일 일괄 드래그 앤 드롭"
-              lead="여러 이미지와 영상 파일을 일일이 개별 등록할 필요 없이 한 번에 등록합니다."
+              heading="대용량 파일 일괄 등록"
+              lead={
+                <>
+                  이미지와 영상을 끌어다 놓아 업로드하거나,
+                  <br />
+                  공유 라이브러리에서 고른 파일을
+                  <br className="heroMoBr" /> 작업공간에 추가할 수 있습니다.
+                </>
+              }
               items={UPLOAD_ITEMS}
             />
           </div>

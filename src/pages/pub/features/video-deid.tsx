@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import FrontLayout from "../layouts/FrontLayout";
 import { HeroSection, BasicSection, CtaSection } from "../../../components/domain/Section";
 import styles from "./video-deid.module.scss";
@@ -238,10 +239,124 @@ const REVIEW_ITEMS: Item[] = [
     desc: "특수 사물이나 가려진 영역 등 추가 가공이 필요한 경우 손쉽게 신규 마스킹 영역을 지정하고 해당 프레임에 고정할 수 있습니다.",
   },
 ];
-const INTERVIEW_FACES: { blur: Rect; box: Rect }[] = [
-  { blur: [474, 207, 19, 25], box: [472, 205, 23, 29] },
-  { blur: [521, 186, 29, 32], box: [519, 184, 33, 36] },
-];
+
+/** 비식별 구간: 샘플 영상(약 7.9초) 기준 시작·끝(초). 참고 화면(타임라인 오버레이 미리보기)의 구간 1처럼 전체의 약 35%~73% 구간 하나이며,
+ *  재생 위치가 구간 안에 있으면 타임라인에서 구간이 강조됩니다 (실제 처리 구간이 정해지면 교체) */
+const REVIEW_SEGMENTS = [{ start: 2.8, end: 5.8 }];
+/** 영상 길이를 읽기 전(메타데이터 로딩 전)에 구간 위치를 그리기 위한 기준 길이 */
+const REVIEW_FALLBACK_DURATION = 7.93;
+
+/** 참고 화면의 시간 표기 — 초 단위 소수 첫째 자리 (예: 2.8s) */
+const formatTime = (sec: number) => `${(Number.isFinite(sec) ? Math.max(0, sec) : 0).toFixed(1)}s`;
+
+/**
+ * 검수·수정 비주얼: 영상 + 영상 안쪽(오버레이)에 얹힌 타임라인
+ * (참고 구조: 영상 비식별화 타임라인 오버레이 미리보기 — 제목·시간·재생 버튼 + 비식별 구간 막대와 재생 위치)
+ * ※ 퍼블리싱 목업: 샘플 영상(review_sample.mp4)은 보행자를 뒤에서 찍은 클립이라 탐지 박스·블러는 얹지 않습니다.
+ */
+// 2026.12.04 수정: 직관적 검수 및 즉시 수정 비주얼을 영상 + 타임라인으로 변경 (비식별 구간 강조·재생 위치 싱크)
+function ReviewPlayer() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [duration, setDuration] = useState(0);
+
+  // 영상이 캐시로 먼저 준비돼 이벤트를 놓쳐도 길이를 읽어 옵니다
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v && v.readyState >= 1) setDuration(v.duration);
+  }, []);
+
+  // 재생 중에는 프레임마다 현재 시간을 읽어 재생 위치가 영상과 어긋나지 않게 합니다
+  // (timeupdate는 약 0.25초 간격이라 그대로 쓰면 끊겨 보이고 영상보다 늦습니다)
+  useEffect(() => {
+    if (!playing) return undefined;
+    let raf = 0;
+    const tick = () => {
+      const v = videoRef.current;
+      if (v) setCurrent(v.currentTime);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing]);
+
+  const toggle = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) void v.play();
+    else v.pause();
+  };
+  const seek = (e: MouseEvent<HTMLDivElement>) => {
+    const v = videoRef.current;
+    if (!v || !duration) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const next = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1) * duration;
+    v.currentTime = next;
+    setCurrent(next);
+  };
+  const progress = duration ? Math.min((current / duration) * 100, 100) : 0;
+  // 영상 기준 비식별 구간 싱크: 재생 위치가 들어 있는 구간(없으면 -1)
+  const total = duration || REVIEW_FALLBACK_DURATION;
+  const activeIndex = REVIEW_SEGMENTS.findIndex((seg) => current >= seg.start && current < seg.end);
+
+  return (
+    <>
+      <video
+        ref={videoRef}
+        className={styles.cover}
+        src={`${IMG}/review_sample.mp4`}
+        poster={`${IMG}/review_sample.jpg`}
+        aria-label="횡단보도를 건너는 보행자 영상의 비식별 구간을 타임라인으로 검수하는 화면"
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onDurationChange={(e) => setDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onClick={toggle}
+      />
+      <span className={styles.timeline}>
+        <span className={styles.timelineHead}>
+          <span
+            className={`${styles.timelineDot} ${activeIndex >= 0 ? styles.timelineDotOn : ""}`}
+            aria-hidden="true"
+          />
+          <span className={styles.timelineTitle}>
+            TIMELINE · 비식별 구간 {activeIndex >= 0 ? activeIndex + 1 : 1}
+          </span>
+          <span className={styles.timelineTime}>
+            {formatTime(current)} / {formatTime(duration || REVIEW_FALLBACK_DURATION)}
+          </span>
+          <button
+            type="button"
+            className={styles.timelinePlay}
+            aria-label={playing ? "일시정지" : "재생"}
+            onClick={toggle}
+          >
+            <span className={playing ? styles.iconPause : styles.iconPlay} aria-hidden="true" />
+          </button>
+        </span>
+        <span className={styles.timelineBar} onClick={seek} role="presentation">
+          {REVIEW_SEGMENTS.map((seg, i) => (
+            <span
+              key={seg.start}
+              className={i === activeIndex ? styles.segmentActive : undefined}
+              style={{
+                left: `${(seg.start / total) * 100}%`,
+                width: `${((seg.end - seg.start) / total) * 100}%`,
+              }}
+            />
+          ))}
+          <span className={styles.playhead} style={{ left: `${progress}%` }} />
+        </span>
+      </span>
+    </>
+  );
+}
 
 export default function PubFeaturesVideoDeid() {
   return (
@@ -420,34 +535,11 @@ export default function PubFeaturesVideoDeid() {
           </div>
         </BasicSection>
 
-        {/* 6. 검수·수정 */}
+        {/* 6. 검수·수정 — 2026.12.04 수정: 비주얼을 영상 + 안쪽 오버레이 타임라인(ReviewPlayer)으로 변경 */}
         <BasicSection bg="white" layout="vertical" align="left">
           <div className={styles.split}>
             <div className={styles.visual}>
-              <img
-                src={`${IMG}/street_interview.jpg`}
-                alt="거리 인터뷰 영상의 비식별 구간을 타임라인으로 검수하는 화면"
-                className={styles.cover}
-              />
-              {INTERVIEW_FACES.map((face) => (
-                <span key={face.box.join("-")} aria-hidden="true">
-                  <span
-                    className={`${styles.faceBlur} ${styles.faceBlurSoft}`}
-                    style={place(face.blur)}
-                  />
-                  <DetectionBox rect={face.box} />
-                </span>
-              ))}
-              <span className={styles.timeline} aria-hidden="true">
-                <span className={styles.timelineTitle}>
-                  TIMELINE · 비식별 구간 2
-                </span>
-                <span className={styles.timelineBar}>
-                  <span style={{ left: "18%", width: "22%" }} />
-                  <span style={{ left: "60%", width: "28%" }} />
-                  <span className={styles.playhead} />
-                </span>
-              </span>
+              <ReviewPlayer />
             </div>
             <FeatureCopy
               eyebrow="REVIEW · BETA"

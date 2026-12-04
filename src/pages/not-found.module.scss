@@ -1,0 +1,30 @@
+@use "@/assets/scss/mixins" as *;
+/* 404 안내 페이지 (2026.12.04 추가) — 헤더 높이만큼 위 여백을 두고 가운데 정렬 */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70svh;
+  padding: calc(var(--header-height, 73rem) + 80rem) var(--layout-gutter-mobile, 16rem) 120rem;
+  text-align: center;
+  background-color: var(--color-surface-white);
+}
+
+.code {
+  margin: 0;
+  color: var(--color-primary);
+  @include text-eyebrow;
+}
+
+.title {
+  margin: 12rem 0 0;
+  color: var(--color-text-black);
+  @include text-section;
+}
+
+.desc {
+  margin: 16rem 0 40rem;
+  color: var(--color-text-gray-2);
+  @include text-body;
+}

@@ -302,10 +302,10 @@ $timeline-color: #22c3d7;
   white-space: nowrap;
 }
 
-/* 타임라인 검수: 16,425 · 검정 60% · padding 10 14 · gap 8 · 막대 500×8 */
+/* 타임라인 검수(영상 안쪽 오버레이): left 16 · 아래 13 · 검정 60% · padding 10 14 · gap 8 · 막대 500×8 */
 .timeline {
   position: absolute;
-  top: u(425);
+  bottom: u(13); /* 시안 top 425 기준 + 헤더 행(재생 버튼) 높이만큼 아래 기준으로 고정 */
   left: u(16);
   display: flex;
   flex-direction: column;
@@ -313,6 +313,81 @@ $timeline-color: #22c3d7;
   padding: u(10) u(14);
   border-radius: u(8);
   background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* 2026.12.04 수정: 직관적 검수 및 즉시 수정 비주얼을 영상 + 타임라인으로 변경 (제목·시간·재생 버튼 행) */
+.timelineHead {
+  display: flex;
+  align-items: center;
+  gap: u(8);
+}
+
+.timelineDot {
+  flex-shrink: 0;
+  width: u(7);
+  height: u(7);
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.4);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+/* 재생 위치가 비식별 구간 안에 있을 때 */
+.timelineDotOn {
+  background-color: $timeline-color;
+  box-shadow: 0 0 u(6) $timeline-color;
+}
+
+.timelineTime {
+  margin-left: auto;
+  color: var(--color-text-inverse);
+  font-family: var(--font-family-mono);
+  font-size: u(12);
+  line-height: normal;
+  opacity: 0.8;
+}
+
+/* 재생/일시정지 버튼 (아이콘은 CSS로 그림) */
+.timelinePlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: u(22);
+  height: u(22);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-surface-white);
+  }
+}
+
+.iconPlay {
+  width: 0;
+  height: 0;
+  margin-left: u(2);
+  border-style: solid;
+  border-width: u(5) 0 u(5) u(8);
+  border-color: transparent transparent transparent var(--color-surface-white);
+}
+
+.iconPause {
+  width: u(8);
+  height: u(10);
+  border-style: solid;
+  border-width: 0 u(2.5);
+  border-color: var(--color-surface-white);
+  box-sizing: border-box;
+  border-left-width: u(2.5);
+  border-right-width: u(2.5);
+  background: none;
 }
 
 .timelineTitle {
@@ -326,6 +401,7 @@ $timeline-color: #22c3d7;
 
 .timelineBar {
   position: relative;
+  cursor: pointer;
   width: u(500);
   height: u(8);
   border-radius: u(4);
@@ -339,9 +415,25 @@ $timeline-color: #22c3d7;
     background-color: $timeline-color;
   }
 
+  /* 비식별 구간: 기본은 흐리게, 재생 위치가 들어 있는 구간은 선명하게 + 위아래로 살짝 키움 */
+  > span {
+    opacity: 0.45;
+    transition: opacity 0.2s, top 0.2s, height 0.2s;
+  }
+
+  > .segmentActive {
+    top: u(-2);
+    height: u(12);
+    opacity: 1;
+    box-shadow: 0 0 u(8) rgba(34, 195, 215, 0.7);
+  }
+
   .playhead {
     top: u(-5);
-    left: 66%;
+    margin-left: u(-1);
+    will-change: left;
+    opacity: 1;
+    pointer-events: none;
     width: u(2);
     height: u(18);
     border-radius: 0;

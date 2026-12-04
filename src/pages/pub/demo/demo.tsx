@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import DemoLayout from '../layouts/DemoLayout';
 import { DemoAccount } from '../../../components/domain/Demo/DemoAccount';
 import { DemoIcon } from '../../../components/domain/Demo/DemoIcon';
@@ -7,12 +7,34 @@ import { ENTRY_FACES } from '../../../components/domain/Demo/demoFaces';
 import styles from './demo.module.scss';
 
 /** 샘플로 체험하기 목록 (Figma Sample Item) */
-const SAMPLES = [
-  { name: '거리 인터뷰', meta: '동영상 · 얼굴·신체', thumb: '/images/demo/interview.png' },
-  { name: '제조라인 현장', meta: '이미지 · 얼굴·신체', thumb: '/images/demo/sample-factory.png' },
-  { name: '아파트 단지 도로', meta: '이미지 · 번호판', thumb: '/images/demo/sample-road.png' },
-  { name: '카페 테라스', meta: '동영상 · 얼굴·신체', thumb: '/images/demo/sample-cafe.png' },
+const SAMPLES: { name: string; meta: string; thumb: string; kind: 'image' | 'video' }[] = [
+  { name: '거리 인터뷰', meta: '동영상 · 얼굴·신체', thumb: '/images/demo/interview.png', kind: 'video' },
+  { name: '제조라인 현장', meta: '이미지 · 얼굴·신체', thumb: '/images/demo/sample-factory.png', kind: 'image' },
+  { name: '아파트 단지 도로', meta: '이미지 · 번호판', thumb: '/images/demo/sample-road.png', kind: 'image' },
+  { name: '카페 테라스', meta: '동영상 · 얼굴·신체', thumb: '/images/demo/sample-cafe.png', kind: 'video' },
 ];
+
+const formatTime = (sec: number) => {
+  const t = Number.isFinite(sec) ? Math.max(0, Math.floor(sec)) : 0;
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+};
+
+/** 체험 모드별 문구·허용 형식 (GNB Demo > 이미지 체험 / 영상 체험이 ?mode=image | video 로 진입) */
+// 2026.12.04 추가: 이미지/영상 체험 모드 구분 (?mode=) — 모드별 샘플·업로드 형식·문구
+const MODE_TEXT = {
+  video: {
+    desc: '샘플을 선택하거나 영상을 올려 비식별화 결과를 확인해 보세요.',
+    formats: 'MP4, MOV, AVI · 1개 · 최대 50MB',
+    accept: '.mp4,.mov,.avi',
+    caption: '거리 인터뷰 · 동영상 · 얼굴 블러',
+  },
+  image: {
+    desc: '샘플을 선택하거나 사진을 올려 비식별화 결과를 확인해 보세요.',
+    formats: 'JPG, PNG, GIF · 1개 · 최대 50MB',
+    accept: '.jpg,.jpeg,.png,.gif',
+    caption: '거리 인터뷰 · 이미지 · 얼굴 블러',
+  },
+} as const;
 
 /** 이용 안내 문구 (Figma 이용 안내 · 숨김 처리된 '지원 형식' 줄은 제외) */
 const NOTICES = [
@@ -29,11 +51,32 @@ const NOTICES = [
  */
 export default function PubDemoDemo() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  /** 체험 모드: 기본은 영상 */
+  const mode = searchParams.get('mode') === 'image' ? 'image' : 'video';
+  const text = MODE_TEXT[mode];
+  const samples = SAMPLES.filter((s) => s.kind === mode);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // 샘플 미리보기 영상: 재생 버튼은 편집 화면으로 이동하지 않고 이 자리에서 재생만 합니다
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [duration, setDuration] = useState(0);
+  // 영상이 캐시로 먼저 준비돼 이벤트를 놓쳐도 길이를 읽어 옵니다
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v && v.readyState >= 1) setDuration(v.duration);
+  }, [mode]);
+  // 2026.12.04 수정: 영상 모드 재생 버튼은 편집 화면 이동 없이 제자리 재생/일시정지
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) void v.play();
+    else v.pause();
+  };
 
   /** 편집 화면으로 이동 — auto=1: 처리 중 화면이 잠시 뒤 결과로 바뀜 */
   const goEdit = (fileName?: string) => {
-    const params = new URLSearchParams({ case: 'loading', auto: '1' });
+    const params = new URLSearchParams({ mode, case: 'loading', auto: '1' });
     if (fileName) params.set('name', fileName);
     void navigate(`/pub/demo/edit?${params.toString()}`);
   };
@@ -56,6 +99,7 @@ export default function PubDemoDemo() {
         <p className={styles.top_title}>xPrivacy Demo</p>
         <div className={styles.top_actions}>
           <Link to="/pub/contact/inquiry" className={styles.btn_inquiry}>도입 문의</Link>
+          {/* 2026.12.04 추가: 로그인 전/후 케이스 (DemoAccount) */}
           <DemoAccount />
         </div>
       </header>
@@ -64,14 +108,32 @@ export default function PubDemoDemo() {
         {/* Hero */}
         <div className={styles.hero}>
           <h1 className={styles.hero_title}>내 파일로 비식별화를 직접 확인해 보세요</h1>
-          <p className={styles.hero_desc}>샘플을 선택하거나 사진·영상을 올려 비식별화 결과를 확인해 보세요.</p>
+          <p className={styles.hero_desc}>{text.desc}</p>
         </div>
 
         <div className={styles.row}>
           {/* 샘플 미리보기 */}
           <section className={styles.preview_card} aria-label="샘플 미리보기">
             <div className={styles.media}>
-              <img src="/images/demo/interview.png" alt="" className={styles.media_img} />
+              {mode === 'video' ? (
+                <video
+                  ref={videoRef}
+                  className={styles.media_img}
+                  src="/images/demo/interview.mp4"
+                  poster="/images/demo/interview.png"
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+                  onDurationChange={(e) => setDuration(e.currentTarget.duration)}
+                  onPlay={() => setPlaying(true)}
+                  onPause={() => setPlaying(false)}
+                  onClick={togglePlay}
+                />
+              ) : (
+                <img src="/images/demo/interview.png" alt="" className={styles.media_img} />
+              )}
               {ENTRY_FACES.map((f) => (
                 <span
                   key={`${f.left}-${f.top}`}
@@ -80,17 +142,23 @@ export default function PubDemoDemo() {
                 />
               ))}
               <span className={styles.media_label}>샘플 예시 화면</span>
-              <button
-                type="button"
-                className={styles.play}
-                aria-label="샘플 영상 재생"
-                onClick={() => goEdit()}
-              >
-                <DemoIcon name="play" size={28} />
-              </button>
-              <span className={styles.duration}>0:48</span>
+              {mode === 'video' && (
+                <>
+                  {!playing && (
+                    <button
+                      type="button"
+                      className={styles.play}
+                      aria-label="샘플 영상 재생"
+                      onClick={togglePlay}
+                    >
+                      <DemoIcon name="play" size={28} />
+                    </button>
+                  )}
+                  <span className={styles.duration}>{formatTime(duration)}</span>
+                </>
+              )}
             </div>
-            <p className={styles.preview_caption}>거리 인터뷰 · 동영상 · 얼굴 블러</p>
+            <p className={styles.preview_caption}>{text.caption}</p>
           </section>
 
           <div className={styles.side}>
@@ -108,14 +176,14 @@ export default function PubDemoDemo() {
                 <div className={styles.upload_text}>
                   <p className={styles.upload_title}>내 파일로 체험하기</p>
                   <p className={styles.upload_caption}>파일을 이 영역에 끌어다 놓으세요.</p>
-                  <p className={styles.upload_caption}>MP4, MOV, AVI, JPG, PNG, GIF · 1개 · 최대 50MB</p>
+                  <p className={styles.upload_caption}>{text.formats}</p>
                 </div>
               </div>
               <input
                 ref={fileInputRef}
                 type="file"
                 className={styles.hidden_input}
-                accept=".mp4,.mov,.avi,.jpg,.jpeg,.png,.gif"
+                accept={text.accept}
                 onChange={handleFileChange}
               />
               <button type="button" className={styles.btn_upload} onClick={() => fileInputRef.current?.click()}>
@@ -128,7 +196,7 @@ export default function PubDemoDemo() {
             <section className={styles.sample_card} aria-label="샘플로 체험하기">
               <h2 className={styles.sample_title}>샘플로 체험하기</h2>
               <ul className={styles.sample_list}>
-                {SAMPLES.map((s) => (
+                {samples.map((s) => (
                   <li key={s.name}>
                     <button type="button" className={styles.sample_item} onClick={() => goEdit()}>
                       <img src={s.thumb} alt="" className={styles.sample_thumb} />

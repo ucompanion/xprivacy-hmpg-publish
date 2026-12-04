@@ -6,34 +6,50 @@ const HISTORY_DATA: Record<string, { date: string; tag: string; content: string 
   '사용자 메인 (Header/Layout/Footer)': [
     { date: '2026.10.06', tag: '[진행중]', content: '페이지 최초 작업' },
     { date: '2026.10.23', tag: '[수정]', content: '피그마 v2 반영 (메인 비주얼 슬라이드 4종·기능별 결과 비교·처리 단계·활용 환경·도입 방식·FAQ·CTA, PC·MO)' },
-    { date: '2026.12.04', tag: '[수정]', content: '공통 Header 로그인 전/후 케이스 반영 (로그인 후: 계정 메뉴 트리거 — 아바타·이름·▾, PC 피그마 Header/v2 Auth=Logged in / 모바일은 시안 없어 계정 이름만 임시 표시)' },
-    { date: '2026.12.04', tag: '[추가]', content: '공통 Header 다국어 UI 반영 (PC 언어 버튼·목록 패널, MO 닫힌 헤더 국기 버튼·목록 패널, MO 전체 메뉴 언어 줄 / 언어 전환 로직 제외 · Figma v2.4 Language)' },
-    { date: '2026.12.04', tag: '[수정]', content: '공통 Header 로그인 문구 영문 \'Log in\' 고정, 버튼 문구 \'문의\'·\'체험\', 버튼 폭 글자 길이 hug(좌우 20, 최소 폭 없음 · 국문 68), MO 하단 버튼 순서(문의 채움 · 체험 테두리)' },
-    { date: '2026.12.04', tag: '[수정]', content: '공통 Header 로그인 후 UI 피그마 반영 (PC: 계정 메뉴 트리거 + 패널 260 — 이름·계정 설정 버튼·이메일·Log out / MO: 메뉴 하단 계정 블록) · Log out 시 로그인 전 상태로 복귀(목업)' },
-    { date: '2026.12.04', tag: '[수정]', content: '호버 효과 통일 — 흰색 8% 바닥(모서리 8)을 로그인 전 \'Log in\'에도 적용' },
-    { date: '2026.12.04', tag: '[추가]', content: '대시보드 메인 케이스 링크 추가 (로그인 전: /pub/main, 로그인 후: /pub/main?auth=in)' },
-    { date: '2026.12.04', tag: '[삭제]', content: 'Footer Technology 메뉴에서 AI Segmentation 링크 삭제 (미사용 결정)' },
+    { date: '2026.12.04', tag: '[삭제]', content: '푸터 AI Segmentation 메뉴 삭제' },
+    { date: '2026.12.04', tag: '[수정]', content: '헤더 로그인 전/후 케이스 (로그인 후 계정 메뉴·패널, Log out 시 로그인 전 복귀)' },
+    { date: '2026.12.04', tag: '[추가]', content: '헤더 다국어 UI (언어 버튼·목록, 모바일 언어 줄 — 언어 전환 로직 제외)' },
+    { date: '2026.12.04', tag: '[수정]', content: '헤더 로그인 문구 \'Log in\' 고정, 문의·체험 버튼 문구·폭' },
+    { date: '2026.12.04', tag: '[수정]', content: '로그인·계정 영역 호버 효과 통일' },
+    { date: '2026.12.04', tag: '[추가]', content: '대시보드 메인 케이스 링크 (로그인 전/후)' },
+    { date: '2026.12.04', tag: '[수정]', content: '헤더·푸터 로고 교체 (피그마 5213-3779, 크기 유지·위치 보정)' },
+    { date: '2026.12.04', tag: '[수정]', content: 'Demo 메뉴 이미지 체험/영상 체험 구분 연결 (?mode=)' },
+    { date: '2026.12.04', tag: '[수정]', content: '푸터 메뉴 제목 단계 정리 (h4 → h3)' },
+    { date: '2026.12.04', tag: '[수정]', content: '메인 비주얼 첫 진입 줌아웃 적용' },
+    { date: '2026.12.04', tag: '[수정]', content: '메인 비주얼 롤링 간격 6초 → 3초' },
+    { date: '2026.12.04', tag: '[수정]', content: '기능별 적용 결과 탭 자동 롤링 (자동 탐지 → 모자이크 → 마스킹 → 블러 → 가상얼굴, 3초)' },
+    { date: '2026.12.04', tag: '[수정]', content: '모자이크 탭 번호판 모자이크 교체, 모든 처리 탭 PERSON(사람) 처리 교체' },
+    { date: '2026.12.04', tag: '[수정]', content: '단계 연결선 강조 (굵기·화살표·흐르는 빛)' },
+    { date: '2026.12.04', tag: '[수정]', content: '단계 연결선 채움 타이밍·속도 조정 (한 단계 1.4초)' },
+    { date: '2026.12.04', tag: '[추가]', content: 'SEO 적용 (페이지별 title·description·OG·canonical, lang=ko, robots·sitemap, 404, 사전 렌더링)' },
+    { date: '2026.12.04', tag: '[수정]', content: '제목 단계(h1~h3)·이미지 alt 정리' },
+    { date: '2026.12.04', tag: '[추가]', content: '구글 애널리틱스(GA4) 코드 추가' },
   ],
   '제품소개': [
     { date: '2026.10.06', tag: '[진행중]', content: '페이지 최초 작업' },
+    { date: '2026.12.04', tag: '[수정]', content: '제목 단계 정리 (h4 → h3)' },
   ],
   '핵심가치': [
     { date: '2026.10.06', tag: '[진행중]', content: '페이지 최초 작업' },
   ],
   '왜 xPrivacy인가': [
     { date: '2026.10.06', tag: '[진행중]', content: '페이지 최초 작업' },
+    { date: '2026.12.04', tag: '[수정]', content: '제목 단계 정리 (h4 → h3)' },
   ],
   '요금제': [
     { date: '2026.10.06', tag: '[진행중]', content: '페이지 최초 작업' },
   ],
   '인증 및 특허': [
     { date: '2026.10.06', tag: '[진행중]', content: '페이지 최초 작업' },
+    { date: '2026.12.04', tag: '[삭제]', content: '개인정보 비식별과 관계없는 특허 3건 삭제 (AI 화상교육 시스템 · 딥러닝 식물 분류 · 수학문제 개념유형 예측)' },
   ],
   'AI Detection': [
     { date: '2026.10.06', tag: '[진행중]', content: '페이지 최초 작업' },
+    { date: '2026.12.04', tag: '[수정]', content: '제목 단계 정리 (h4 → h3, h5 → h4)' },
   ],
   'Security': [
     { date: '2026.10.07', tag: '[진행중]', content: '페이지 최초 작업' },
+    { date: '2026.12.04', tag: '[수정]', content: '제목 단계 정리 (h4 → h3), 카드 이미지 alt 추가' },
   ],
   'Processing Engine': [
     { date: '2026.10.07', tag: '[진행중]', content: '페이지 최초 작업' },
@@ -52,12 +68,15 @@ const HISTORY_DATA: Record<string, { date: string; tag: string; content: string 
   ],
   '영상 비식별': [
     { date: '2026.10.07', tag: '[진행중]', content: '페이지 최초 작업' },
+    { date: '2026.12.04', tag: '[수정]', content: '직관적 검수 및 즉시 수정 비주얼을 영상 + 타임라인으로 변경 (비식별 구간 강조·재생 위치 싱크)' },
   ],
   '대량·병렬 처리': [
     { date: '2026.10.07', tag: '[진행중]', content: '페이지 최초 작업' },
+    { date: '2026.12.04', tag: '[수정]', content: '대용량 파일 일괄 등록 섹션 피그마 반영 (문구·이미지)' },
   ],
   'AI 자동편집': [
     { date: '2026.10.07', tag: '[진행중]', content: '페이지 최초 작업' },
+    { date: '2026.12.04', tag: '[수정]', content: '스마트 대상 인식 및 자동 추적 섹션 피그마 반영 (문구·이미지)' },
   ],
   '부가기능': [
     { date: '2026.10.07', tag: '[진행중]', content: '페이지 최초 작업' },
@@ -94,15 +113,19 @@ const HISTORY_DATA: Record<string, { date: string; tag: string; content: string 
   ],
   'Demo 첫 화면': [
     { date: '2026.10.07', tag: '[진행중]', content: '데모 전용 레이아웃(DemoLayout) 신설 및 파일 드롭존·처리 옵션 사이드바 퍼블리싱 (이전 시안)' },
-    { date: '2026.12.04', tag: '[수정]', content: '피그마 xPrivacy Demo v2.5 반영 — 기존 디자인 폐기 후 첫 화면 재작성 (상단 바·샘플 미리보기·내 파일 업로드·샘플로 체험하기·이용 안내, PC / 모바일 시안 없어 세로 쌓기로 임시 대응)' },
-    { date: '2026.12.04', tag: '[수정]', content: 'DemoLayout을 바탕·여백 전용으로 재작성하고 기존 DemoHeader(컴포넌트·스타일) 삭제' },
+    { date: '2026.12.04', tag: '[수정]', content: '피그마 v2.5 기준 첫 화면 전체 재작성 (기존 DemoHeader 삭제)' },
+    { date: '2026.12.04', tag: '[추가]', content: '이미지/영상 체험 모드 구분 (?mode=)' },
+    { date: '2026.12.04', tag: '[수정]', content: '영상 모드 재생 버튼 제자리 재생/일시정지' },
+    { date: '2026.12.04', tag: '[추가]', content: '로그인 전/후 케이스 (DemoAccount)' },
   ],
   'Demo 편집 화면': [
-    { date: '2026.12.04', tag: '[추가]', content: '화면 단위 분리 — 편집 화면(/pub/demo/edit) 신규 (피그마 영상 결과 PC·모바일, 대상·방식·강도 선택, 정식 제품 안내, 재생 컨트롤)' },
-    { date: '2026.12.04', tag: '[수정]', content: '왼쪽 설정 열 스크롤 처리 — 공간이 부족하면 왼쪽 열만 스크롤, 스크롤 영역 항상 고정 / 카드 영역(360)은 그대로 두고 스크롤바는 오른쪽 바깥에 배치, 트랙은 문서 바탕색' },
-    { date: '2026.12.04', tag: '[수정]', content: '왼쪽 설정 열 간격을 창 크기와 무관한 PC 고정 값으로 조정(가장 긴 상태 = 블러 기준, 웹뷰 높이 약 905 이상에서 스크롤 없음) · 공간이 부족하면 스크롤 / 정식 제품 안내 \'도입 문의\' 버튼 위 최소 여백 확보' },
-    { date: '2026.12.04', tag: '[수정]', content: '편집 화면 전용 반응형 분기점 적용(1024 → 1100 변경) — 1100 이하는 모바일 구성(세로 한 열), 1101 이상은 PC 2열 (사이트 공통 분기점 768과 별개)' },
-    { date: '2026.12.04', tag: '[추가]', content: '로딩 케이스 반영 — 처리 중(?case=loading): 화면 전체 딤 + 영상 처리 중 안내 카드, 처리 중 칩·버튼 / 첫 화면에서 진입하면 처리 중 → 결과로 자동 전환(목업)' },
+    { date: '2026.12.04', tag: '[추가]', content: '편집 화면 신규 (결과·처리 중 케이스, PC/MO)' },
+    { date: '2026.12.04', tag: '[추가]', content: '영상 재생 컨트롤 (재생·프레임·5초 이동·재생 속도)' },
+    { date: '2026.12.04', tag: '[수정]', content: '왼쪽 설정 열 스크롤·간격 조정' },
+    { date: '2026.12.04', tag: '[추가]', content: '이미지 모드 (재생 컨트롤 없이 비주얼 영역이 전체를 채움)' },
+    { date: '2026.12.04', tag: '[수정]', content: '비주얼 영역 cover 적용' },
+    { date: '2026.12.04', tag: '[수정]', content: '편집 화면 독립 반응형 분기점 1100' },
+    { date: '2026.12.04', tag: '[추가]', content: '로그인 전/후 케이스 (DemoAccount)' },
   ],
   'Brochure': [
     { date: '2026.10.15', tag: '[진행중]', content: '페이지 최초 작업 (Draft 초안 반영)' },
@@ -112,6 +135,7 @@ const HISTORY_DATA: Record<string, { date: string; tag: string; content: string 
   ],
   'FAQ': [
     { date: '2026.10.15', tag: '[진행중]', content: '페이지 최초 작업 (카테고리별 아코디언 및 반응형 인터랙션 구현)' },
+    { date: '2026.12.04', tag: '[수정]', content: '\'상품별로 사용할 수 있는 기능이 다른가요?\' 답변 문구 변경' },
   ],
   'Company': [
     { date: '2026.10.15', tag: '[진행중]', content: '페이지 최초 작업 (Draft 초안 반영)' },
@@ -684,6 +708,8 @@ export default function PubIndex() {
                       <a href="/pub/demo/demo" target="_blank" rel="noreferrer">/pub/demo/demo</a>
                     </div>
                     <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                      <a href="/pub/demo/demo?mode=video" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>영상 체험</a>
+                      <a href="/pub/demo/demo?mode=image" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>이미지 체험</a>
                       <a href="/pub/demo/demo" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>로그인 전</a>
                       <a href="/pub/demo/demo?auth=in" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>로그인 후</a>
                     </div>
@@ -704,8 +730,10 @@ export default function PubIndex() {
                       <a href="/pub/demo/edit" target="_blank" rel="noreferrer">/pub/demo/edit</a>
                     </div>
                     <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                      <a href="/pub/demo/edit?case=result" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>결과</a>
+                      <a href="/pub/demo/edit?case=result" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>결과 (영상)</a>
+                      <a href="/pub/demo/edit?case=result&mode=image" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>결과 (이미지)</a>
                       <a href="/pub/demo/edit?case=loading" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>처리 중 (로딩)</a>
+                      <a href="/pub/demo/edit?case=loading&mode=image" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>처리 중 (이미지)</a>
                       <a href="/pub/demo/edit?case=result&auth=in" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>로그인 후</a>
                     </div>
                   </td>

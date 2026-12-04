@@ -516,7 +516,7 @@ export default function PubSolutions() {
                   <img
                     className={styles.caseImage}
                     src={`${IMG}/${item.id}_${caseIndex + 1}.jpg`}
-                    alt=""
+                    alt={`${item.label} 활용 사례 - ${useCase.title}`} /* 2026.12.04 수정: 이미지 alt 정리 (SEO) */
                     width={400}
                     height={225}
                     loading="lazy"

@@ -95,15 +95,16 @@ export default function PubSubProductWhy() {
           headerExtra={
             <div className={styles.featureBlockList}>
               <div className={styles.fBlock}>
-                <h4 className={styles.fTitle}>얼굴 탐지</h4>
+                {/* 2026.12.04 수정: 제목 단계 정리 (h4 → h3) */}
+                <h3 className={styles.fTitle}>얼굴 탐지</h3>
                 <p className={styles.fDesc}>얼굴 영역을 자동으로 탐지합니다.</p>
               </div>
               <div className={styles.fBlock}>
-                <h4 className={styles.fTitle}>신체·실루엣</h4>
+                <h3 className={styles.fTitle}>신체·실루엣</h3>
                 <p className={styles.fDesc}>신체와 전신 실루엣 영역을 구분해 필요한 부분을 처리합니다.</p>
               </div>
               <div className={styles.fBlock}>
-                <h4 className={styles.fTitle}>번호판 탐지</h4>
+                <h3 className={styles.fTitle}>번호판 탐지</h3>
                 <p className={styles.fDesc}>차량 번호판 영역을 탐지해 선택한 비식별 방식을 적용합니다.</p>
               </div>
             </div>
@@ -208,11 +209,11 @@ export default function PubSubProductWhy() {
           headerExtra={
             <div className={`${styles.featureBlockList} ${styles.points}`}>
               <div className={styles.fBlock}>
-                <h4 className={styles.fTitle}>가상 얼굴 치환</h4>
+                <h3 className={styles.fTitle}>가상 얼굴 치환</h3>
                 <p className={styles.fDesc}>원본 얼굴 대신 가상 얼굴을 영상에 적용합니다.</p>
               </div>
               <div className={styles.fBlock}>
-                <h4 className={styles.fTitle}>자연스러운 화면 유지</h4>
+                <h3 className={styles.fTitle}>자연스러운 화면 유지</h3>
                 <p className={styles.fDesc}>얼굴이 바뀐 뒤에도 장면의 흐름과 시각적 일관성을 고려합니다.</p>
               </div>
             </div>

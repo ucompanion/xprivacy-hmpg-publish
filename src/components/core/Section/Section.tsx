@@ -23,6 +23,8 @@ export interface SectionHeaderProps {
   className?: string;
   /** 제목 전용 추가 CSS 클래스 */
   titleClassName?: string;
+  /** 제목 태그 (기본 h2). 2026.12.04 추가: 페이지당 h1 1개 보장을 위해 페이지 최상단 히어로는 h1 사용 */
+  titleAs?: 'h1' | 'h2';
   /** Eyebrow 전용 추가 CSS 클래스 */
   eyebrowClassName?: string;
   /** Description 전용 추가 CSS 클래스 */
@@ -52,6 +54,8 @@ export interface SectionProps extends Omit<React.HTMLAttributes<HTMLElement>, 't
   headerClassName?: string;
   /** 제목 전용 추가 CSS 클래스 */
   titleClassName?: string;
+  /** 제목 태그 (기본 h2) */
+  titleAs?: 'h1' | 'h2';
   /** Eyebrow 전용 추가 CSS 클래스 */
   eyebrowClassName?: string;
   /** Description 전용 추가 CSS 클래스 */
@@ -76,13 +80,14 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   extra,
   className = '',
   titleClassName = '',
+  titleAs: TitleTag = 'h2',
   eyebrowClassName = '',
   descriptionClassName = '',
 }) => {
   return (
     <div className={`${styles.header} ${styles[`theme_${theme}`]} ${styles[`align_${align}`]} ${className}`}>
       {eyebrow && <span className={`${styles.eyebrow} ${eyebrowClassName}`.trim()}>{eyebrow}</span>}
-      <h2 className={`${styles.title} ${titleClassName}`.trim()}>{title}</h2>
+      <TitleTag className={`${styles.title} ${titleClassName}`.trim()}>{title}</TitleTag>
       {description && <p className={`${styles.description} ${descriptionClassName}`.trim()}>{description}</p>}
       {extra && <div className={styles.extra}>{extra}</div>}
     </div>
@@ -105,6 +110,7 @@ export const Section: React.FC<SectionProps> = ({
   contained = true,
   headerClassName,
   titleClassName,
+  titleAs,
   eyebrowClassName,
   descriptionClassName,
   children,
@@ -141,6 +147,7 @@ export const Section: React.FC<SectionProps> = ({
             extra={headerExtra}
             className={`${styles.sectionHeader} ${headerClassName ?? ''}`.trim()}
             titleClassName={titleClassName}
+            titleAs={titleAs}
             eyebrowClassName={eyebrowClassName}
             descriptionClassName={descriptionClassName}
           />

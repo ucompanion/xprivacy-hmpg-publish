@@ -222,7 +222,8 @@ export default function PubProductIntro() {
                 </div>
                 <div className={styles.stepText}>
                   <span className={styles.stepLabel}>DETECTION</span>
-                  <h4 className={styles.stepValue}>High-resolution</h4>
+                  {/* 2026.12.04 수정: 제목 단계 정리 (h4 → h3, 탭 제목은 버튼 안이라 span) */}
+                  <h3 className={styles.stepValue}>High-resolution</h3>
                   <p className={styles.stepDesc}>
                     고해상도 영상에서 멀리 있는<br className={styles.pcBr} /> 작은 <br className={styles.mobileBr} />
                     얼굴까지 찾아냅니다.
@@ -244,7 +245,7 @@ export default function PubProductIntro() {
                 </div>
                 <div className={styles.stepText}>
                   <span className={styles.stepLabel}>TRACKING</span>
-                  <h4 className={styles.stepValue}>Re-ID</h4>
+                  <h3 className={styles.stepValue}>Re-ID</h3>
                   <p className={styles.stepDesc}>
                     가려졌다 다시 나타난 인물도<br className={styles.pcBr} /> 같은 <br className={styles.mobileBr} />
                     사람으로 이어서 추적합니다.
@@ -266,7 +267,7 @@ export default function PubProductIntro() {
                 </div>
                 <div className={styles.stepText}>
                   <span className={styles.stepLabel}>Privacy Processing</span>
-                  <h4 className={styles.stepValue}>Blur / Mosaic / Mask</h4>
+                  <h3 className={styles.stepValue}>Blur / Mosaic / Mask</h3>
                   <p className={styles.stepDesc}>
                     블러·모자이크·마스킹 중<br className={styles.pcBr} /> 용도에 맞는 <br className={styles.mobileBr} />
                     방식을 선택합니다.
@@ -288,7 +289,7 @@ export default function PubProductIntro() {
                 </div>
                 <div className={styles.stepText}>
                   <span className={styles.stepLabel}>SECURITY</span>
-                  <h4 className={styles.stepValue}>On-Premise / Audit</h4>
+                  <h3 className={styles.stepValue}>On-Premise / Audit</h3>
                   <p className={styles.stepDesc}>
                     외부 전송 없이 내부망에서<br className={styles.pcBr} /> 처리하고 <br className={styles.mobileBr} />
                     작업 이력을 남깁니다.
@@ -339,7 +340,7 @@ export default function PubProductIntro() {
                     <span className={styles.tabNumber}>{tab.num}</span>
                     <div className={styles.tabText}>
                       <span className={styles.tabEnglish}>{tab.eng}</span>
-                      <h4 className={styles.tabTitle}>{tab.title}</h4>
+                      <span className={styles.tabTitle}>{tab.title}</span>
                     </div>
                   </button>
                 );

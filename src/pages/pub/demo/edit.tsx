@@ -37,7 +37,7 @@ const LOCKED_FACES = [
   { left: '-733.33%', top: '-313.7%' },
 ];
 
-const DEFAULT_FILE_NAME = '인터뷰_0412.mp4';
+const DEFAULT_FILE_NAME = { video: '인터뷰_0412.mp4', image: '인터뷰_0412.png' } as const;
 /** 샘플 영상 (실제 영상이 들어갈 자리 — 샘플 이미지를 짧은 영상으로 만든 파일) */
 const SAMPLE_VIDEO = '/images/demo/interview.mp4';
 const SAMPLE_POSTER = '/images/demo/interview.png';
@@ -56,13 +56,18 @@ const MOCK_PROCESS_MS = 2500;
 /**
  * Demo · 편집 화면 (Figma 02 · 영상 처리 중 4981:10534 / 03 · 영상 결과 4981:10643 / 03 · 모바일 4981:10748)
  * 케이스: ?case=loading (처리 중 · 화면 전체 딤 + 안내 카드) / ?case=result (결과, 기본)
+ * 모드: ?mode=video (영상, 기본 · 영상 + 재생 컨트롤 카드) / ?mode=image (이미지 · 재생 컨트롤 없이 비주얼 영역이 전체를 채움)
  * - ?auto=1 이면 처리 중 화면이 잠시 뒤 결과로 바뀝니다 (첫 화면에서 진입할 때)
  * ※ 퍼블리싱 목업: 실제 업로드·처리·재생은 없습니다.
  */
 export default function PubDemoEdit() {
   const [searchParams] = useSearchParams();
   const caseParam = searchParams.get('case');
-  const fileName = searchParams.get('name') ?? DEFAULT_FILE_NAME;
+  // 2026.12.04 추가: 이미지 모드 (?mode=image) — 영상 대신 이미지, 재생 컨트롤 없이 비주얼 영역이 전체를 채움
+  const mode = searchParams.get('mode') === 'image' ? 'image' : 'video';
+  const isImage = mode === 'image';
+  const fileName = searchParams.get('name') ?? DEFAULT_FILE_NAME[mode];
+  const demoHome = `/pub/demo/demo?mode=${mode}`;
   const auto = searchParams.get('auto') === '1';
 
   const [loading, setLoading] = useState(caseParam === 'loading');
@@ -192,8 +197,8 @@ export default function PubDemoEdit() {
 
   const fileButtons = (
     <div className={styles.file_buttons}>
-      <Link to="/pub/demo/demo" className={styles.btn_file}>다른 파일 선택</Link>
-      <Link to="/pub/demo/demo" className={styles.btn_file}>샘플 선택</Link>
+      <Link to={demoHome} className={styles.btn_file}>다른 파일 선택</Link>
+      <Link to={demoHome} className={styles.btn_file}>샘플 선택</Link>
     </div>
   );
 
@@ -203,7 +208,7 @@ export default function PubDemoEdit() {
       <header className={styles.header_row}>
         <div className={styles.header_a}>
           <p className={styles.file_name} title={fileName}>{fileName}</p>
-          <span className={styles.badge}>동영상</span>
+          <span className={styles.badge}>{isImage ? '이미지' : '동영상'}</span>
           <Link to="/pub/main" className={styles.btn_close} aria-label="홈페이지로 이동">
             <DemoIcon name="x" size={20} />
           </Link>
@@ -214,6 +219,7 @@ export default function PubDemoEdit() {
           {viewToggle}
           <div className={styles.top_actions}>
             <Link to="/pub/contact/inquiry" className={styles.btn_inquiry}>도입 문의</Link>
+            {/* 2026.12.04 추가: 로그인 전/후 케이스 (DemoAccount) */}
             <DemoAccount />
           </div>
         </div>
@@ -368,8 +374,11 @@ export default function PubDemoEdit() {
 
         <div className={styles.right}>
           {/* 영상 카드 · 16:9 */}
-          <section className={styles.video_card} aria-label="영상">
+          <section className={styles.video_card} aria-label={isImage ? '이미지' : '영상'}>
             <div className={styles.media}>
+              {isImage ? (
+                <img className={styles.media_img} src={SAMPLE_POSTER} alt="" />
+              ) : (
               <video
                 ref={videoRef}
                 className={styles.media_img}
@@ -385,6 +394,7 @@ export default function PubDemoEdit() {
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
               />
+              )}
               {showBlur &&
                 RESULT_FACES.map((f) => (
                   <span
@@ -393,11 +403,13 @@ export default function PubDemoEdit() {
                   style={{ left: f.left, top: f.top, width: f.width, height: f.height, backdropFilter: f.filter }}
                 />
                 ))}
-              {showBlur && <span className={styles.media_label}>샘플 결과 예시</span>}
+              {/* cover로 프레임이 카드보다 커질 수 있어(가운데 기준 잘림) 라벨은 카드 기준으로 둡니다 */}
             </div>
+            {showBlur && <span className={`${styles.media_label} ${styles.media_label_card}`}>샘플 결과 예시</span>}
           </section>
 
-          {/* 재생 컨트롤 카드 */}
+          {/* 재생 컨트롤 카드 — 영상 모드에서만 (이미지 모드는 비주얼 영역이 전체를 채움) */}
+          {!isImage && (
           <section className={`${styles.card} ${styles.player}`} aria-label="재생 컨트롤">
             <div className={styles.timeline}>
               <span className={styles.time}>{formatTime(current)}</span>
@@ -444,6 +456,7 @@ export default function PubDemoEdit() {
               )}
             </div>
           </section>
+          )}
         </div>
       </main>
 
@@ -453,13 +466,13 @@ export default function PubDemoEdit() {
           <div className={styles.status_card} role="status" aria-live="polite">
             <div className={styles.upload_done}>
               <DemoIcon name="check" size={16} />
-              영상 불러오기 완료
+              {isImage ? '이미지 불러오기 완료' : '영상 불러오기 완료'}
             </div>
             <div className={styles.processing}>
               <img src="/images/demo/icons/spinner.svg" alt="" className={styles.spinner} />
               <div className={styles.processing_text}>
                 <p className={styles.processing_title}>비식별 처리 중</p>
-                <p className={styles.processing_desc}>영상 길이에 따라 시간이 걸릴 수 있습니다.</p>
+                <p className={styles.processing_desc}>{isImage ? '이미지 크기에 따라 시간이 걸릴 수 있습니다.' : '영상 길이에 따라 시간이 걸릴 수 있습니다.'}</p>
               </div>
             </div>
           </div>

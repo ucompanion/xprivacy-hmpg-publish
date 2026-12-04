@@ -1,6 +1,9 @@
 @use "@/assets/scss/mixins" as *;
 @use "./main" as *;
 
+/* 아직 지나가지 않은 단계의 선·화살표 색 — 기존 border-unselected(#dadce0)는 연한 카드 바탕에서 약해 보여 한 단계 진하게 (미매핑) */
+$line-pending: #c4c9d0;
+
 /* ==========================================================================
    AI 탐지 → 사용자 검수 (Figma PC 1928:611 · MO 1928:1127)
    좌 620(타이틀 + 포인트) · 우 620(단계 카드) · 간격 0 / 하단 여백 없음 (다음 섹션과 이어짐)
@@ -186,15 +189,95 @@
   }
 }
 
-/* 연결선 (회색 바탕 + 파란 채움) */
+/* 연결선 (회색 바탕 + 파란 채움)
+   2026.12.04 수정: 단계 연결선 강조 (굵기·화살표·흐르는 빛) — 선이 약해 보여 굵게(2 → 4) 하고, 끝에 아래 방향 화살표 + 선을 따라 아래로 흐르는 빛 애니메이션을 추가 */
 .connector {
   position: absolute;
-  left: 23rem;
+  left: 22rem; /* 아이콘 중심(24)에 맞춤 */
   top: 54rem;
-  width: 2rem;
-  height: 74rem;
+  width: 4rem;
+  height: 49rem; /* 선 끝 = 화살표 끝(54 + 49 = 103). 다음 아이콘 뒤로 숨던 구간을 없애, 채움 시간이 보이는 선 길이와 정확히 맞도록 함 */
   overflow: hidden;
-  background-color: var(--color-border-unselected, #dadce0);
+  border-radius: 2rem;
+  background-color: $line-pending;
+
+  /* 선을 따라 아래로 흐르는 빛: 진행 중(.running)일 때 계속 반복 */
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 55%;
+    background: linear-gradient(to bottom, transparent, rgba(59, 91, 255, 0.45), transparent);
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+/* 채워진 선(완료·현재 단계) 위에서는 밝은 빛으로 */
+.stepDone .connector::after,
+.stepActive .connector::after {
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.85), transparent);
+}
+
+/* 빛줄기 하나가 위 선부터 아래 선까지 차례로 흘러내리는 것처럼 보이도록 선마다 0.8s씩 시차를 둠 (4개 선 × 0.8s = 한 바퀴 3.2s) */
+.running .connector::after {
+  opacity: 1;
+  animation: connectorFlow 3.2s ease-in-out infinite;
+}
+
+.step:nth-child(2) .connector::after { animation-delay: 0.8s; }
+.step:nth-child(3) .connector::after { animation-delay: 1.6s; }
+.step:nth-child(4) .connector::after { animation-delay: 2.4s; }
+
+/* 앞 25%(0.8s)에서만 위 → 아래로 지나가고, 나머지는 쉼 */
+@keyframes connectorFlow {
+  0% { transform: translateY(-100%); }
+  25%, 100% { transform: translateY(190%); }
+}
+
+/* 다음 단계를 가리키는 아래 화살표 (선 끝, 다음 아이콘 바로 위)
+   회색 화살표(::after) 위에 파란 화살표(::before)를 겹쳐 두고, 파란 쪽이 위에서 아래로 차오르게 해서 '채워지는' 느낌을 줌 */
+.step:not(:last-child)::after,
+.step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 17rem; /* 선 중심 24 − 화살표 폭의 절반 7 */
+  top: 94rem;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 9rem 7rem 0;
+}
+
+.step:not(:last-child)::after {
+  z-index: 1;
+  border-color: $line-pending transparent transparent;
+}
+
+.step:not(:last-child)::before {
+  z-index: 2;
+  border-color: var(--color-primary, #3b5bff) transparent transparent;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.3s ease;
+}
+
+.step.stepDone:not(:last-child)::before,
+.step.stepActive:not(:last-child)::before {
+  clip-path: inset(0);
+}
+
+/* 진행 중인 단계: 선이 화살표 시작 지점에 닿을 즈음(채움 후반)부터 화살표가 위에서 아래로 차오름 */
+.running .step.stepActive:not(:last-child)::before {
+  clip-path: inset(0 0 100% 0);
+  animation: arrowFill var(--arrow-ms, 240ms) ease-out var(--arrow-delay, 560ms) both;
+  transition: none;
+}
+
+@keyframes arrowFill {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
 }
 
 .connectorFill {
@@ -203,20 +286,26 @@
   background-color: var(--color-primary, #3b5bff);
   transform: scaleY(0);
   transform-origin: top;
+  opacity: 0;
+  /* 처음 단계로 돌아갈 때: 채움이 위로 접히지 않고 먼저 부드럽게 옅어진 뒤 비워짐 */
+  transition: opacity 0.4s ease, transform 0s 0.4s;
 }
 
 .stepDone .connectorFill {
   transform: scaleY(1);
-  transition: transform 0.3s ease;
+  opacity: 1;
+  transition: transform 0.3s ease, opacity 0.2s ease;
 }
 
 /* 진행 중이 아니면 현재 단계 연결선을 채워 둠 (시안 기본 상태) */
 .stepActive .connectorFill {
   transform: scaleY(1);
+  opacity: 1;
+  transition: opacity 0.2s ease;
 }
 
 .running .stepActive .connectorFill {
-  animation: connectorFill var(--step-ms, 2200ms) linear both;
+  animation: connectorFill var(--fill-ms, 700ms) cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 @keyframes connectorFill {
@@ -227,5 +316,15 @@
 @media (prefers-reduced-motion: reduce) {
   .running .stepActive .connectorFill {
     animation: none;
+  }
+
+  .running .connector::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .running .step.stepActive:not(:last-child)::before {
+    animation: none;
+    clip-path: inset(0);
   }
 }

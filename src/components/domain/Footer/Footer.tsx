@@ -8,6 +8,7 @@ export const Footer: React.FC = () => {
       <div className={styles.container}>
         {/* Top Section: Logo & Description */}
         <div className={styles.top_section}>
+          {/* 2026.12.04 수정: 헤더·푸터 로고 교체 (피그마 5213-3779, 크기 유지·위치 보정) */}
           <Link to="/pub/main" className={styles.logo}>
             <img src="/images/common/logo.png" alt="xPrivacy" className={styles.logo_img} />
           </Link>
@@ -18,9 +19,10 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Navigation Grid (7 Columns) */}
+        {/* 2026.12.04 수정: 푸터 메뉴 제목 단계 정리 (h4 → h3) */}
         <div className={styles.nav_grid}>
           <div className={styles.nav_group}>
-            <h4 className={styles.nav_title}>Product</h4>
+            <h3 className={styles.nav_title}>Product</h3>
             <div className={styles.nav_list}>
               <Link to="/pub/product/intro" className={styles.nav_link}>제품소개</Link>
               <Link to="/pub/product/core-values" className={styles.nav_link}>핵심가치</Link>
@@ -31,8 +33,9 @@ export const Footer: React.FC = () => {
           </div>
           
           <div className={styles.nav_group}>
-            <h4 className={styles.nav_title}>Technology</h4>
+            <h3 className={styles.nav_title}>Technology</h3>
             <div className={styles.nav_list}>
+              {/* 2026.12.04 삭제: 푸터 AI Segmentation 메뉴 (미사용 결정) */}
               <Link to="/pub/technology/ai-detection" className={styles.nav_link}>AI Detection</Link>
               <Link to="/pub/technology/security" className={styles.nav_link}>Security</Link>
               <Link to="/pub/technology/processing-engine" className={styles.nav_link}>Processing Engine</Link>
@@ -43,7 +46,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className={styles.nav_group}>
-            <h4 className={styles.nav_title}>Features</h4>
+            <h3 className={styles.nav_title}>Features</h3>
             <div className={styles.nav_list}>
               <Link to="/pub/features/image-deid" className={styles.nav_link}>이미지 비식별</Link>
               <Link to="/pub/features/video-deid" className={styles.nav_link}>영상 비식별</Link>
@@ -54,7 +57,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className={styles.nav_group}>
-            <h4 className={styles.nav_title}>Solutions</h4>
+            <h3 className={styles.nav_title}>Solutions</h3>
             <div className={styles.nav_list}>
               <Link to="/pub/solutions#cctv" className={styles.nav_link}>CCTV</Link>
               <Link to="/pub/solutions#public-institutions" className={styles.nav_link}>공공기관</Link>
@@ -68,15 +71,16 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className={styles.nav_group}>
-            <h4 className={styles.nav_title}>Demo</h4>
+            <h3 className={styles.nav_title}>Demo</h3>
             <div className={styles.nav_list}>
-              <Link to="/pub/demo/demo" className={styles.nav_link}>이미지 체험</Link>
-              <Link to="/pub/demo/video" className={styles.nav_link}>영상 체험</Link>
+              {/* 2026.12.04 수정: Demo 메뉴 이미지 체험/영상 체험 구분 연결 (?mode=) */}
+              <Link to="/pub/demo/demo?mode=image" className={styles.nav_link}>이미지 체험</Link>
+              <Link to="/pub/demo/demo?mode=video" className={styles.nav_link}>영상 체험</Link>
             </div>
           </div>
 
           <div className={styles.nav_group}>
-            <h4 className={styles.nav_title}>Contact</h4>
+            <h3 className={styles.nav_title}>Contact</h3>
             <div className={styles.nav_list}>
               <Link to="/pub/contact/brochure" className={styles.nav_link}>Brochure</Link>
               <Link to="/pub/contact/inquiry" className={styles.nav_link}>문의</Link>
@@ -86,7 +90,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className={styles.nav_group}>
-            <h4 className={styles.nav_title}>Blog</h4>
+            <h3 className={styles.nav_title}>Blog</h3>
             <div className={styles.nav_list}>
               {/* Blog empty in the design */}
             </div>

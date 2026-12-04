@@ -12,12 +12,14 @@ const DEFINITION_CARDS = [
     title: '망분리 온프레미스 (On-Premise) 구축',
     description: '원본·결과 영상이 기관 인프라 내에만 잔류하는 완전 폐쇄망 운영',
     image: `${IMG}/def_server.jpg`,
+    imageAlt: '망분리 온프레미스 서버 구축 이미지',
   },
   {
     num: '02',
     title: '복원 키 없는 비가역 처리',
     description: '복호화 파라미터가 없어 원본으로 되돌릴 수 없음',
     image: `${IMG}/def_face.jpg`,
+    imageAlt: '복원 키 없이 비가역 처리된 얼굴 이미지',
   },
   {
     num: '03',
@@ -30,6 +32,7 @@ const DEFINITION_CARDS = [
     description:
       '업로드·비식별·다운로드 등 6종 작업 이력과 처리 방법·대상·강도·객체 수를 자동 기록하고 AES-256 암호화 반출 지원',
     image: `${IMG}/def_audit.jpg`,
+    imageAlt: '변조 불가 감사 증적 기록 화면',
   },
 ];
 
@@ -97,9 +100,10 @@ export default function PubSubTechnologySecurity() {
           <ul className={styles.cardsGrid}>
             {DEFINITION_CARDS.map((card) => (
               <li key={card.num} className={styles.defCard}>
-                <img src={card.image} alt="" className={styles.cardImage} />
+                <img src={card.image} alt={card.imageAlt} className={styles.cardImage} />
                 <div className={styles.cardBody}>
-                  <h4 className={styles.cardTitle}>{card.title}</h4>
+                  {/* 2026.12.04 수정: 제목 단계 정리 (h4 → h3), 카드 이미지 alt 추가 */}
+                  <h3 className={styles.cardTitle}>{card.title}</h3>
                   <p className={styles.cardDesc}>{card.description}</p>
                 </div>
               </li>

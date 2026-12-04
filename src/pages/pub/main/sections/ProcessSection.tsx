@@ -18,7 +18,12 @@ const STEPS: { icon: IconName; title: string; desc: string }[] = [
   { icon: 'server', title: '결과 관리', desc: '처리 결과와 이력을 확인·관리' },
 ];
 
-const STEP_MS = 2200;
+/* 2026.12.04 수정: 단계 연결선 채움 타이밍·속도 조정 — 기존 2.2s 선형 채움이 답답해 빠르게.
+   선 채움 0.7s(빠르게 시작해 끝에서 부드럽게) · 선이 화살표 시작 지점에 닿는 0.38s에 화살표 채움 시작(0.26s) · 0.7s 머문 뒤 다음 단계 = 한 단계 1.4s */
+const STEP_MS = 1400;
+const FILL_MS = 700;
+const ARROW_DELAY_MS = 380;
+const ARROW_MS = 260;
 
 /**
  * AI 탐지 → 사용자 검수 흐름 (Figma PC 1928:611 · MO 1928:1127)
@@ -81,7 +86,14 @@ export const ProcessSection = () => {
       <ol
         ref={cardRef}
         className={`${styles.card} ${running ? styles.running : ''}`}
-        style={{ '--step-ms': `${STEP_MS}ms` } as React.CSSProperties}
+        style={
+          {
+            '--step-ms': `${STEP_MS}ms`,
+            '--fill-ms': `${FILL_MS}ms`,
+            '--arrow-delay': `${ARROW_DELAY_MS}ms`,
+            '--arrow-ms': `${ARROW_MS}ms`,
+          } as React.CSSProperties
+        }
         aria-label="처리 단계"
       >
         {STEPS.map((step, index) => (

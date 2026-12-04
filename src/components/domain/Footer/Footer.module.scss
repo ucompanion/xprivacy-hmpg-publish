@@ -27,6 +27,7 @@
   margin-bottom: 48rem; /* Figma Container:brand 하단 48 */
 }
 
+/* 2026.12.04 수정: 헤더·푸터 로고 교체 (피그마 5213-3779, 크기 유지·위치 보정) */
 .logo {
   display: inline-flex;
   align-items: flex-start;
@@ -35,8 +36,9 @@
   margin-bottom: 16rem;
 
   .logo_img {
-    width: 142.61rem; /* Figma LG6/Header Logo (워드마크 30 · x 긴 획 포함 높이 37.66) */
-    height: 37.66rem;
+    width: 142.61rem; /* Figma 로고 5213:3779 (워드마크 30 · x 꼬리 포함 높이 45.23) — 폭·워드마크 크기는 그대로 */
+    height: 45.23rem;
+    margin-top: -7.62rem; /* 이미지 위쪽 투명 여백만큼 올려 워드마크가 컨테이너 맨 위에 오도록 → 꼬리 끝이 기존과 같은 37.6 */
     max-width: none;
     display: block;
   }

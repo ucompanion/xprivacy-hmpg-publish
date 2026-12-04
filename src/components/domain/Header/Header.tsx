@@ -83,8 +83,9 @@ const NAV_GROUPS: NavGroup[] = [
     to: '/pub/demo/demo',
     base: '/pub/demo',
     items: [
-      { label: '이미지 체험', to: '/pub/demo/demo' },
-      { label: '영상 체험', to: '/pub/demo/video' },
+      // 2026.12.04 수정: Demo 메뉴 이미지 체험/영상 체험 구분 연결 (?mode=)
+      { label: '이미지 체험', to: '/pub/demo/demo?mode=image' },
+      { label: '영상 체험', to: '/pub/demo/demo?mode=video' },
     ],
   },
   {
@@ -292,8 +293,13 @@ export const Header: React.FC = () => {
 
   const isActiveGroup = (g: NavGroup) => pathname.startsWith(g.base);
   const isActiveItem = (item: NavItem) => {
-    const [path, itemHash] = item.to.split('#');
-    return pathname === path && (itemHash ? hash === `#${itemHash}` : true);
+    const [pathAndQuery, itemHash] = item.to.split('#');
+    const [path, query] = pathAndQuery.split('?');
+    if (pathname !== path) return false;
+    // 2026.12.04 추가: ?mode= 로 구분되는 메뉴(데모 이미지/영상 체험) — 주소에 mode가 없으면 영상 체험이 기본
+    const itemMode = new URLSearchParams(query ?? '').get('mode');
+    if (itemMode && (searchParams.get('mode') === 'image' ? 'image' : 'video') !== itemMode) return false;
+    return itemHash ? hash === `#${itemHash}` : true;
   };
 
   return (
@@ -306,7 +312,7 @@ export const Header: React.FC = () => {
       }}
     >
       <div className={styles.container}>
-        {/* Logo (Figma facelogo1: 141.6rem x 30rem) */}
+        {/* 2026.12.04 수정: 헤더·푸터 로고 교체 (피그마 5213-3779, 크기 유지·위치 보정) — 워드마크 PC 30 / MO 24 */}
         <Link to="/pub/main" className={styles.logo}>
           <img src="/images/common/logo.png" alt="xPrivacy" className={styles.logo_img} />
         </Link>

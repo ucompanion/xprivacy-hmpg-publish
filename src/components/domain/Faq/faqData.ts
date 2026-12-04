@@ -135,7 +135,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         id: 'cat4-1',
         question: '상품별로 사용할 수 있는 기능이 다른가요?',
         answer:
-          '네. Basic, Pro, Enterprise는 제공 기능과 도입 방식이 다릅니다. 가상 얼굴, 신체 비식별, 온프레미스 구축 등 필요한 기능을 기준으로 홈페이지의 상품 안내를 확인하거나 상담을 요청해 주세요.',
+          // 2026.12.04 수정: 답변 문구 변경 (상품 구분 Masking · Premium)
+          '네. Masking과 Premium은 제공 기능이 다릅니다. 가상 얼굴, 온프레미스 구축 등 필요한 기능을 기준으로 홈페이지의 상품 안내를 확인하거나 상담을 요청해 주세요.',
       },
       {
         id: 'cat4-2',

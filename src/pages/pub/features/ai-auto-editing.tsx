@@ -33,11 +33,11 @@ interface Item {
   desc: string;
 }
 
-// 1. 스마트 대상 인식 및 자동 추적 (Figma PC 2281:3432 / Mobile 2286:4680)
+// 1. 스마트 대상 인식 및 자동 추적 (Figma PC 5204:32291 / Mobile 5155:11436) — 2026.12.04 수정: 문구·이미지 시안 반영
 const TRACKING_ITEMS: Item[] = [
   {
-    title: "복잡한 배경 속 객체를 정밀 탐지하는 AI 바운딩 박스",
-    desc: "시야 가림이나 조명 변화가 심한 CCTV 영상에서도 비식별 대상의 위치와 범위를 정밀하게 추적합니다.",
+    title: "AI 바운딩 박스로 탐지 위치 표시",
+    desc: "복잡한 배경에서도 대상의 위치와 범위를 영상 위에 박스로 표시합니다.",
   },
   {
     title: "트랙 단위 연속 동선 추적",
@@ -69,7 +69,7 @@ function FeatureCopy({
 }: {
   eyebrow: string;
   heading: ReactNode;
-  lead: string;
+  lead: ReactNode;
   items: Item[];
 }) {
   return (
@@ -161,12 +161,19 @@ export default function PubFeaturesAiAutoEditing() {
           <div className={styles.split}>
             <Diagram
               name="diagram_tracking"
-              alt="인물 2명과 차량 번호판을 트랙 단위로 인식하고 동선을 이어 추적하는 화면 (설명용 표현)"
+              alt="AI 탐지 예시 · 편집 설정과 영상 속 탐지 위치"
             />
             <FeatureCopy
               eyebrow="TRACKING"
               heading={<span className={styles.headingOneLine}>스마트 대상 인식 및 자동 추적</span>}
-              lead="영상에 등장하는 얼굴, 신체, 번호판 등 비식별 대상의 등장 시점부터 퇴장 시점까지 동선을 AI가 인식하여 끊김 없이 자동 추적합니다."
+              lead={
+                <>
+                  AI가 영상 속 비식별 대상을 찾아
+                  <br className="heroMoBr" /> 위치와 범위를 표시합니다.
+                  <br />
+                  영상에서는 대상별 이동 경로를 이어서 추적합니다.
+                </>
+              }
               items={TRACKING_ITEMS}
             />
           </div>

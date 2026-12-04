@@ -89,7 +89,8 @@ const SLIDES: HeroSlide[] = [
   },
 ];
 
-const AUTOPLAY_MS = 6000;
+// 2026.12.04 수정: 메인 비주얼 롤링 간격 6초 → 3초
+const AUTOPLAY_MS = 3000;
 const SWIPE_THRESHOLD = 50;
 
 /** 슬라이드별 사진 위 연출 요소 (탐지 박스 · 블러 영역) */
@@ -118,7 +119,7 @@ const SlideDecor = ({ id }: { id: HeroSlide['id'] }) => {
 
 /**
  * 메인 비주얼 슬라이더 (Figma 1785:218 · PC 1785:219/441/522/603 · MO 1785:302/495/576/657)
- * 자동 재생(6초) · 마우스 오버/포커스 시 일시정지 · 이전/다음 · 인디케이터 · 터치 스와이프
+ * 자동 재생(3초) · 마우스 오버/포커스 시 일시정지 · 이전/다음 · 인디케이터 · 터치 스와이프
  */
 export const HeroSection = () => {
   const navigate = useNavigate();

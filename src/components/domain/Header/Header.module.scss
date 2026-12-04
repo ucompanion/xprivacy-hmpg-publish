@@ -45,7 +45,7 @@
   box-sizing: border-box;
 }
 
-/* 2026.12.04 수정: 로고 교체(Figma LG6/Header Logo) — 'Privacy' 워드마크 높이 기준 PC 30 / MO 24, x의 긴 획은 아래로 넘치게 둠(클립 금지) */
+/* 2026.12.04 수정: 헤더·푸터 로고 교체 (피그마 5213-3779, 크기 유지·위치 보정) — 'Privacy' 워드마크 높이 기준 PC 30 / MO 24, x의 긴 획은 아래로 넘치게 둠(클립 금지) */
 .logo {
   display: inline-flex;
   align-items: flex-start;
@@ -55,7 +55,8 @@
 
   .logo_img {
     width: 142.61rem;
-    height: 37.66rem;
+    height: 45.23rem; /* 2026.12.04 수정: 피그마 로고(5213:3779) 이미지 교체 — 폭·워드마크 높이(30)는 그대로, x 꼬리가 길어져 이미지 높이만 이미지 비율에 맞춤 */
+    margin-top: -7.62rem; /* 이미지 위쪽 투명 여백(42.6/800 × 폭) 만큼 올려 워드마크가 헤더 가운데에 오도록 */
     max-width: none;
     display: block;
   }
@@ -847,7 +848,8 @@ $account-text-inverse-subtle: #f1f3f4; // 미매핑: Figma text/inverse-subtle
 
     .logo_img {
       width: 114.09rem;
-      height: 30.13rem;
+      height: 36.18rem;
+      margin-top: -6.07rem;
     }
   }
 

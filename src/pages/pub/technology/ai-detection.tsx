@@ -62,13 +62,14 @@ export default function PubSubTechnologyAiDetection() {
             <div className={styles.copyBlock}>
               <ul className={styles.pointsList}>
                 <li className={styles.pointItem}>
-                  <h4 className={styles.pointTitle}>객체 타겟팅</h4>
+                  {/* 2026.12.04 수정: 제목 단계 정리 (h4 → h3, h5 → h4) */}
+                  <h3 className={styles.pointTitle}>객체 타겟팅</h3>
                   <p className={styles.pointDesc}>
                     얼굴은 이목구비 중심의 타원형 영역으로, 신체는 실루엣을 따라가는 전신 세그멘테이션으로 최적화된 탐지 방식을 적용합니다.
                   </p>
                 </li>
                 <li className={styles.pointItem}>
-                  <h4 className={styles.pointTitle}>배경 손실 최소화</h4>
+                  <h3 className={styles.pointTitle}>배경 손실 최소화</h3>
                   <p className={styles.pointDesc}>
                     정밀한 영역 지정 기술로 비식별 영역이 배경을 침범하지 않도록 하여 영상의 본래 가치와 몰입도를 온전히 보존합니다.
                   </p>
@@ -77,11 +78,11 @@ export default function PubSubTechnologyAiDetection() {
 
               <div className={styles.targetCards}>
                 <div className={styles.targetCard}>
-                  <h5 className={styles.targetTitle}>얼굴 및 이목구비 정밀 인식</h5>
+                  <h4 className={styles.targetTitle}>얼굴 및 이목구비 정밀 인식</h4>
                   <p className={styles.targetDesc}>딥러닝 AI가 이목구비를<br className={styles.pcBr} /> 정밀하게 탐지</p>
                 </div>
                 <div className={styles.targetCard}>
-                  <h5 className={styles.targetTitle}>신체 윤곽 식별</h5>
+                  <h4 className={styles.targetTitle}>신체 윤곽 식별</h4>
                   <p className={styles.targetDesc}>전신 실루엣을 따라 신체 영역을 탐지</p>
                 </div>
               </div>

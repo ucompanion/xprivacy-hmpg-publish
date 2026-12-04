@@ -91,14 +91,24 @@
   background-repeat: no-repeat;
   transform: scale(1.06);
   transform-origin: 50% 40%;
-  /* 비활성: 이전 슬라이드가 완전히 가려진 뒤(0.9s) 시작 배율로 되돌림 */
-  transition: transform 0s 0.9s;
 
-  /* 활성 · 떠나는 중: 같은 줌을 끊김 없이 이어감 (클래스가 바뀌어도 전환이 다시 시작되지 않음) */
+  /* 2026.12.04 수정: 메인 비주얼 첫 진입 줌아웃 적용 — 줌아웃을 transition 대신 animation 으로, 첫 진입(처음부터 활성인 첫 슬라이드)에서도 바로 재생됨.
+     활성 · 떠나는 중: 같은 animation 이름이라 클래스가 바뀌어도 다시 시작되지 않고 이어짐.
+     비활성이 되면 animation 이 풀려 시작 배율(1.06)로 돌아가며, 이때는 이미 다른 슬라이드에 가려져 있음.
+     길이 4s = 롤링 3s + 크로스페이드 0.9s (다음 슬라이드가 덮을 때쯤 줌아웃이 끝남) */
   .active &,
   .leaving & {
+    animation: heroZoomOut 4s ease-out both;
+  }
+}
+
+@keyframes heroZoomOut {
+  from {
+    transform: scale(1.06);
+  }
+
+  to {
     transform: scale(1);
-    transition: transform 7s ease-out;
   }
 }
 
@@ -508,6 +518,7 @@
   .active .photo,
   .leaving .photo {
     transform: none;
+    animation: none;
   }
 
   .active .heading,

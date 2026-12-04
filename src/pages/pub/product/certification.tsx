@@ -20,6 +20,7 @@ interface PatentItem {
   meta: PatentMeta[];
 }
 
+// 2026.12.04 수정: 개인정보 비식별과 관계없는 특허 3건 제거 (AI 화상교육 시스템 · 딥러닝 식물 분류 · 수학문제 개념유형 예측)
 const PATENT_ITEMS: PatentItem[] = [
   {
     id: 'patent-1',
@@ -61,55 +62,6 @@ const PATENT_ITEMS: PatentItem[] = [
         country: '대한민국',
         regNumber: '제10-2533008호',
         regDate: '2023.05.11',
-      },
-    ],
-  },
-  {
-    id: 'patent-4',
-    shortTitle: 'AI 화상교육 시스템',
-    officialName: '인공지능 기술을 활용한 화상교육 시스템 및 학습 지원 방법',
-    image: `${IMG}/patent_jp_7106159.jpg`,
-    alt: '특허증 · 일본 제7106159호',
-    meta: [
-      {
-        country: '일본',
-        regNumber: '제7106159호',
-        regDate: '2022.07.15',
-      },
-    ],
-  },
-  {
-    id: 'patent-5',
-    shortTitle: '딥러닝 식물 분류',
-    officialName: '딥 러닝을 이용한 식물 분류 시스템 및 그 방법',
-    image: `${IMG}/patent_kr_10-2155138.jpg`,
-    alt: '특허증 · 대한민국 제10-2155138호',
-    meta: [
-      {
-        country: '대한민국',
-        regNumber: '제10-2155138호',
-        regDate: '2020.09.07',
-      },
-    ],
-  },
-  {
-    id: 'patent-6',
-    shortTitle: '수학문제 개념유형 예측',
-    officialName:
-      '신경망 기반 기계번역 및 셈뭉치를 이용한 수학문제 개념유형 예측 서비스 제공 방법',
-    image: `${IMG}/patent_kr_10-1986721.jpg`,
-    secondaryImage: `${IMG}/patent_jp_6845486.jpg`,
-    alt: '특허증 · 대한민국 제10-1986721호 및 일본 제6845486호',
-    meta: [
-      {
-        country: '대한민국',
-        regNumber: '제10-1986721호',
-        regDate: '2019.05.31',
-      },
-      {
-        country: '일본',
-        regNumber: '제6845486호',
-        regDate: '2021.03.02',
       },
     ],
   },

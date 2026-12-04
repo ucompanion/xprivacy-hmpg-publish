@@ -80,6 +80,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         contentClassName={styles.heroContentWrap}
         headerClassName={`${styles.heroHeader} ${heroVariant === 'full' ? styles.fullHeader : styles.compactHeader}`}
         titleClassName={styles.heroTitle}
+        titleAs="h1" /* 2026.12.04 추가: 페이지 대표 제목은 h1 (SEO) */
         eyebrowClassName={styles.heroEyebrow}
         descriptionClassName={styles.heroDescription}
         {...props}
