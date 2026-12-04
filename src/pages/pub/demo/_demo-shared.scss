@@ -1,0 +1,106 @@
+/* ==========================================================================
+ * xPrivacy Demo v2.5 공통 스타일 조각 (Figma 4981:10441) — 2026.12.04 추가
+ * 입장 화면(demo)과 편집 화면(edit)이 같이 쓰는 카드 · 버튼 · 텍스트 스타일입니다.
+ * ========================================================================== */
+
+/* 미매핑 값 (프로젝트 v2 토큰에 대응하는 것이 없는 시안 값) */
+$demo-card-border: rgba(59, 91, 255, 0.3); // 카드 테두리 (primary 30%)
+$demo-dim: rgba(0, 0, 0, 0.45);           // 처리 중 화면 전체 딤
+$demo-radius-card: 24rem;                 // 카드 모서리 (MO 20)
+$demo-radius-control: 16rem;              // 버튼 · 세그먼트 모서리
+$demo-shadow-card: 0 8rem 12rem rgba(11, 20, 38, 0.1); // 처리 중 안내 카드 그림자
+
+/* Demo/* 텍스트 스타일 — 프로젝트 타이포 믹스인(text-body 등)은 16px 기준이라 서비스형 14/12 규격은 별도 정의 (미매핑) */
+@mixin demo-title {
+  font-family: var(--font-family-base);
+  font-size: 24rem;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.4;
+}
+@mixin demo-body-strong {
+  font-family: var(--font-family-base);
+  font-size: 14rem;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.5;
+}
+@mixin demo-body {
+  font-family: var(--font-family-base);
+  font-size: 14rem;
+  font-weight: var(--font-weight-regular, 400);
+  line-height: 1.5;
+}
+@mixin demo-caption-strong {
+  font-family: var(--font-family-base);
+  font-size: 12rem;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.5;
+}
+@mixin demo-caption {
+  font-family: var(--font-family-base);
+  font-size: 12rem;
+  font-weight: var(--font-weight-regular, 400);
+  line-height: 1.5;
+}
+
+/* 카드: 흰 바탕 · primary 30% 테두리 · 모서리 24 (MO 20) */
+/* $bp: 모바일 규격(모서리 20)으로 바뀌는 분기점 — 입장 화면은 768, 편집 화면은 독립 분기점(1024) */
+@mixin demo-card($bp: 768px) {
+  box-sizing: border-box;
+  background-color: var(--color-surface-white);
+  /* 시안 테두리는 안쪽 선(레이아웃 크기에 포함)이라 border 대신 inset 그림자로 그립니다 */
+  box-shadow: inset 0 0 0 1px $demo-card-border;
+  border-radius: $demo-radius-card;
+  overflow: hidden;
+
+  @media (max-width: $bp) {
+    border-radius: 20rem;
+  }
+}
+
+/* SVC/Button: 높이 44 · 모서리 16 · Bold 14 */
+@mixin demo-button {
+  @include demo-body-strong;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rem;
+  box-sizing: border-box;
+  height: 44rem;
+  padding: 0 var(--spacing-20, 20rem);
+  border: 0;
+  border-radius: $demo-radius-control;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@mixin demo-button-primary {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+@mixin demo-button-secondary {
+  background-color: var(--color-surface-gray);
+  color: var(--color-text-gray-2);
+}
+
+/* 상단 우측: 도입 문의(채움 101×39) + 로그인(텍스트) */
+@mixin demo-top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12, 12rem);
+  flex-shrink: 0;
+}
+@mixin demo-inquiry-button {
+  @include demo-body-strong;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 101rem;
+  height: 39rem;
+  padding: 0 var(--spacing-20, 20rem);
+  border-radius: $demo-radius-control;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  text-decoration: none;
+  white-space: nowrap;
+}

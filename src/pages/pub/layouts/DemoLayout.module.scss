@@ -1,32 +1,20 @@
-@use '../../../assets/scss/variables' as *;
+/* 2026.12.04 수정: Figma xPrivacy Demo v2.5 기준으로 재작성 (바탕 · 바깥 여백만 담당) */
+$demo-bg: #e3e8ff; // 미매핑: 시안 프레임 바탕색 (프로젝트 토큰 없음)
 
 .layout {
   display: flex;
   flex-direction: column;
-  height: 100svh;
-  overflow: hidden;
-  background-color: #f1f3f7;
+  gap: var(--spacing-16, 16rem); /* 상단 바 ↔ 본문 */
+  min-height: 100svh;
+  padding: var(--spacing-16, 16rem); /* 시안 24 → 16 (PC 고정, 일반 웹뷰 높이에 맞춤) */
+  box-sizing: border-box;
+  --demo-bg: #{$demo-bg}; /* 하위 화면(스크롤바 트랙 등)이 문서 바탕색을 그대로 쓰도록 공유 */
+  background-color: var(--demo-bg);
+  font-family: var(--font-family-base);
+  color: var(--color-text-black);
 
-  @media (max-width: 991px) {
-    height: auto;
-    min-height: 100svh;
-    overflow-y: auto;
-  }
-}
-
-.main {
-  flex: 1;
-  /* DemoHeader 높이 68rem 확보 */
-  margin-top: 68rem;
-  height: calc(100svh - 68rem);
-  display: flex;
-  overflow: hidden;
-
-  @media (max-width: 991px) {
-    margin-top: 68rem;
-    height: auto;
-    min-height: calc(100svh - 68rem);
-    flex-direction: column;
-    overflow: visible;
+  @media (max-width: 768px) {
+    gap: var(--spacing-12, 12rem);
+    padding: var(--spacing-16, 16rem);
   }
 }

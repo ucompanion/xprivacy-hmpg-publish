@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../../core/Button/Button';
 import styles from './Header.module.scss';
 import { Icon } from '../../core/Icon/Icon';
@@ -101,14 +101,41 @@ const NAV_GROUPS: NavGroup[] = [
   { label: 'Blog', to: '/pub/blog', base: '/pub/blog' },
 ];
 
+/** 2026.12.04 추가: 언어 메뉴 데이터 (Figma Language Menu/Flag · 목록은 각 언어의 자국어 이름, 국기는 장식)
+ *  ※ UI만 구현 — 언어 전환(번역·라우팅)은 미정이라 선택 표시만 바뀝니다. */
+type LangCode = 'ko' | 'en' | 'ja';
+const LANGS: { code: LangCode; name: string; ariaLabel: string }[] = [
+  { code: 'ko', name: '한국어', ariaLabel: '언어 선택: 한국어' },
+  { code: 'en', name: 'English', ariaLabel: 'Language: English' },
+  { code: 'ja', name: '日本語', ariaLabel: '言語: 日本語' },
+];
+const FLAG_SRC: Record<LangCode, string> = {
+  ko: '/images/common/flags/flag-kr.svg',
+  en: '/images/common/flags/flag-us.svg',
+  ja: '/images/common/flags/flag-jp.svg',
+};
+
+/** 국기 24×16 (장식 · alt="") */
+const Flag: React.FC<{ code: LangCode; className?: string }> = ({ code, className }) => (
+  <span className={`${styles.flag} ${className ?? ''}`}>
+    <img src={FLAG_SRC[code]} alt="" width={24} height={16} />
+  </span>
+);
+
 /** 헤더 숨김 판단 기준: 스크롤 위치가 이 값을 넘고, 스크롤 방향이 아래일 때만 숨김 (rem 단위 1 = 1px) */
 const HIDE_THRESHOLD = 72;
 /** 방향 전환으로 인정하는 최소 스크롤 이동량(떨림 방지) */
 const SCROLL_DELTA = 6;
 
+/** 2026.12.04 추가: 로그인 후 계정 표시 (퍼블리싱 목업 · 실제 서비스에서는 로그인 세션의 사용자 정보로 교체) */
+const MOCK_USER = { name: '홍길동', initial: '홍', email: 'name@company.com' };
+
 export const Header: React.FC = () => {
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
+  // 2026.12.04 추가: 로그인 전/후 케이스 — 대시보드에서 ?auth=in 으로 로그인 후 상태를 확인합니다 (기본은 로그인 전)
+  const [searchParams] = useSearchParams();
+  const isLoggedIn = searchParams.get('auth') === 'in';
 
   // 모바일: 전체 메뉴 오버레이 + 대메뉴 아코디언(클릭으로 하위 메뉴 노출)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -118,6 +145,16 @@ export const Header: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   // 호버·포커스 중인 대메뉴 (하위 메뉴가 없는 대메뉴 포함) — 이 값이 있으면 하단 막대를 현재 페이지 대신 이 메뉴에 표시
   const [markIndex, setMarkIndex] = useState<number | null>(null);
+
+  // 2026.12.04 추가: 언어 메뉴(PC 패널 · MO 패널) 열림 / 현재 언어 — UI 표시용 (언어 전환 로직 없음)
+  const [lang, setLang] = useState<LangCode>('ko');
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
+  // 2026.12.04 추가: 로그인 후 계정 메뉴 패널 열림 (PC)
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const mobileLangRef = useRef<HTMLDivElement>(null);
+  const currentLang = LANGS.find((l) => l.code === lang) ?? LANGS[0];
 
   // 스크롤 다운 시 숨김 · 스크롤 업 시 노출
   const [hidden, setHidden] = useState(false);
@@ -136,6 +173,8 @@ export const Header: React.FC = () => {
     const idx = NAV_GROUPS.findIndex((g) => pathname.startsWith(g.base) && g.items);
     setIsMobileMenuOpen((prev) => !prev);
     setMobileOpenIndex(isMobileMenuOpen || idx < 0 ? null : idx);
+    setLangOpen(false); // 언어 메뉴와 전체 메뉴는 동시에 열리지 않음
+    setAccountOpen(false);
   };
 
   // 페이지 이동 시 열린 메뉴 닫기
@@ -144,7 +183,53 @@ export const Header: React.FC = () => {
     setMarkIndex(null);
     setIsMobileMenuOpen(false);
     setMobileOpenIndex(null);
+    setLangOpen(false);
+    setAccountOpen(false);
   }, [pathname, hash]);
+
+  // 2026.12.04 추가: 계정 메뉴 — Esc · 바깥 클릭으로 닫기
+  useEffect(() => {
+    if (!accountOpen) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAccountOpen(false);
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (!accountRef.current?.contains(e.target as Node)) setAccountOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, [accountOpen]);
+
+  /** 2026.12.04 추가: 로그아웃(목업) — 주소의 ?auth=in 을 지워 로그인 전 상태로 되돌립니다 */
+  const logout = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('auth');
+    setAccountOpen(false);
+    setIsMobileMenuOpen(false);
+    void navigate({ pathname, search: next.toString() ? `?${next.toString()}` : '', hash });
+  };
+
+  // 2026.12.04 추가: 언어 메뉴 — Esc · 바깥 클릭으로 닫기 (시안 '확인 필요사항' 미확정 → 일반 드롭다운 동작으로 임시 적용)
+  useEffect(() => {
+    if (!langOpen) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLangOpen(false);
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!langRef.current?.contains(t) && !mobileLangRef.current?.contains(t)) setLangOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, [langOpen]);
 
   // 모바일 메뉴가 열린 채 PC 폭(1025px 이상)으로 전환되면 닫기 (PC에서는 GNB가 보이므로 모바일 패널·Dim을 숨김)
   // matchMedia 변경 + resize를 함께 감지하고, CSS(.mobile_panel · .dim_mobile)도 PC 폭에서 숨겨 이중으로 보장합니다.
@@ -235,10 +320,14 @@ export const Header: React.FC = () => {
               onMouseEnter={() => {
                 setOpenIndex(group.items ? index : null);
                 setMarkIndex(index);
+                setLangOpen(false);
+                setAccountOpen(false);
               }}
               onFocus={() => {
                 setOpenIndex(group.items ? index : null);
                 setMarkIndex(index);
+                setLangOpen(false);
+                setAccountOpen(false);
               }}
             >
               <Link
@@ -258,11 +347,130 @@ export const Header: React.FC = () => {
 
         {/* Actions (PC Only) */}
         <div className={styles.actions}>
-          <button type="button" className={styles.login_link}>로그인</button>
-          <div className={styles.buttons_group}>
-            <Link to="/pub/contact/inquiry" className={styles.btn_inquiry}>도입 문의</Link>
-            <button type="button" className={styles.btn_trial}>체험하기</button>
+          {/* 2026.12.04 추가: 언어 메뉴 트리거 + 목록 패널 (Figma Language Menu/Flag · Panel). 마우스를 올리면 2Depth 메뉴는 닫힘 */}
+          <div className={styles.lang} ref={langRef} onMouseEnter={closeMega}>
+            <button
+              type="button"
+              className={`${styles.lang_trigger} ${langOpen ? styles.is_open : ''}`}
+              aria-label={currentLang.ariaLabel}
+              aria-haspopup="listbox"
+              aria-expanded={langOpen}
+              onClick={() => {
+                setAccountOpen(false);
+                setLangOpen((v) => !v);
+              }}
+            >
+              <Flag code={lang} />
+              <Icon name="chevron-down" size={16} className={styles.lang_chevron} />
+            </button>
+            {langOpen && (
+              <ul className={styles.lang_panel} role="listbox" aria-label={currentLang.ariaLabel}>
+                {LANGS.map((l) => (
+                  <li key={l.code} role="option" aria-selected={l.code === lang} lang={l.code}>
+                    <button
+                      type="button"
+                      className={`${styles.lang_item} ${l.code === lang ? styles.is_current : ''}`}
+                      onClick={() => {
+                        setLang(l.code);
+                        setLangOpen(false);
+                      }}
+                    >
+                      <span className={styles.lang_item_label}>
+                        <Flag code={l.code} />
+                        <span className={l.code === 'ja' ? styles.lang_ja : undefined}>{l.name}</span>
+                      </span>
+                      {l.code === lang && <Icon name="check" size={20} />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
+          {/* 2026.12.04 수정: 로그인 전 = 'Log in' / 로그인 후 = 계정 메뉴(아바타·이름·chevron + 패널) (Figma Header/v2.4 Account Menu) */}
+          {isLoggedIn ? (
+            <div className={styles.account_wrap} ref={accountRef} onMouseEnter={closeMega}>
+              <button
+                type="button"
+                className={`${styles.account} ${accountOpen ? styles.is_open : ''}`}
+                aria-haspopup="true"
+                aria-expanded={accountOpen}
+                aria-label={`${MOCK_USER.name} 계정 메뉴`}
+                onClick={() => {
+                  setLangOpen(false);
+                  setAccountOpen((v) => !v);
+                }}
+              >
+                <span className={styles.account_profile}>
+                  <span className={styles.account_avatar} aria-hidden="true">{MOCK_USER.initial}</span>
+                  <span className={styles.account_name}>{MOCK_USER.name}</span>
+                </span>
+                <Icon name="chevron-down" size={16} className={styles.account_chevron} />
+              </button>
+              {accountOpen && (
+                <div className={styles.account_panel}>
+                  <div className={styles.account_info}>
+                    <div className={styles.account_row}>
+                      <p className={styles.account_row_name}>{MOCK_USER.name}</p>
+                      <button type="button" className={styles.account_settings} aria-label="계정 설정">
+                        <Icon name="settings" size={24} />
+                      </button>
+                    </div>
+                    <p className={styles.account_email}>{MOCK_USER.email}</p>
+                  </div>
+                  <hr className={styles.account_divider} />
+                  <button type="button" className={styles.account_logout} onClick={logout}>Log out</button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button type="button" className={styles.login_link}>Log in</button>
+          )}
+          <div className={styles.buttons_group}>
+            {/* 2026.12.04 수정: 버튼 문구 국문 '문의' · '체험' (Figma 규칙 6) · 폭은 좌우 20 hug + 최소 100 */}
+            <Link to="/pub/contact/inquiry" className={styles.btn_inquiry}>문의</Link>
+            <button type="button" className={styles.btn_trial}>체험</button>
+          </div>
+        </div>
+
+        {/* 2026.12.04 추가: MO 닫힌 헤더 = 로고 · 국기 버튼 · 햄버거 (Figma 규칙 3). 목록은 Language Panel 160 */}
+        <div className={styles.m_lang} ref={mobileLangRef}>
+          <button
+            type="button"
+            className={`${styles.lang_trigger} ${langOpen ? styles.is_open : ''}`}
+            aria-label={currentLang.ariaLabel}
+            aria-haspopup="listbox"
+            aria-expanded={langOpen}
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              setMobileOpenIndex(null);
+              setLangOpen((v) => !v);
+            }}
+          >
+            <Flag code={lang} />
+            <Icon name="chevron-down" size={16} className={styles.lang_chevron} />
+          </button>
+          {langOpen && (
+            <ul className={`${styles.lang_panel} ${styles.lang_panel_mo}`} role="listbox" aria-label={currentLang.ariaLabel}>
+              {LANGS.map((l) => (
+                <li key={l.code} role="option" aria-selected={l.code === lang} lang={l.code}>
+                  <button
+                    type="button"
+                    className={`${styles.lang_item} ${l.code === lang ? styles.is_current : ''}`}
+                    onClick={() => {
+                      setLang(l.code);
+                      setLangOpen(false);
+                    }}
+                  >
+                    <span className={styles.lang_item_label}>
+                      <Flag code={l.code} />
+                      <span className={l.code === 'ja' ? styles.lang_ja : undefined}>{l.name}</span>
+                    </span>
+                    {l.code === lang && <Icon name="check" size={20} />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* Hamburger (Mobile Only): 열리면 닫기 아이콘으로 전환 */}
@@ -395,9 +603,20 @@ export const Header: React.FC = () => {
             })}
           </nav>
 
+          {/* 2026.12.04 수정: 하단 순서 문의(파란 채움) · 체험(테두리) · Log in · 언어 줄 (Figma 규칙 4) */}
           <div className={styles.mobile_actions}>
-            <Button type="button" variant="solid" color="primary" size="xl" className={styles.m_button}>
-              체험하기
+            <Button
+              type="button"
+              variant="solid"
+              color="primary"
+              size="xl"
+              className={styles.m_button}
+              onClick={() => {
+                toggleMobileMenu();
+                void navigate('/pub/contact/inquiry');
+              }}
+            >
+              문의
             </Button>
             <Button
               type="button"
@@ -405,14 +624,43 @@ export const Header: React.FC = () => {
               bordered
               size="xl"
               className={`${styles.m_button} ${styles.m_button_secondary}`}
-              onClick={() => {
-                toggleMobileMenu();
-                void navigate('/pub/contact/inquiry');
-              }}
             >
-              도입 문의
+              체험
             </Button>
-            <button type="button" className={styles.mobile_login_link} onClick={toggleMobileMenu}>로그인</button>
+            {/* 2026.12.04 수정: 로그인 전 = Log in / 로그인 후 = 계정 블록(이름·계정 설정·이메일·Log out) (Figma Actions · 체험 / 문의 / 계정) */}
+            {isLoggedIn ? (
+              <div className={styles.m_account}>
+                <div className={styles.m_account_info}>
+                  <div className={styles.account_row}>
+                    <p className={styles.account_row_name}>{MOCK_USER.name}</p>
+                    <button type="button" className={styles.account_settings} aria-label="계정 설정">
+                      <Icon name="settings" size={24} />
+                    </button>
+                  </div>
+                  <p className={styles.account_email}>{MOCK_USER.email}</p>
+                </div>
+                <hr className={styles.account_divider} />
+                <button type="button" className={styles.m_account_logout} onClick={logout}>Log out</button>
+              </div>
+            ) : (
+              <button type="button" className={styles.mobile_login_link} onClick={toggleMobileMenu}>Log in</button>
+            )}
+            {/* 2026.12.04 추가: 언어 줄 (Figma Language Row/Mobile · 버튼 3 × 116.7×44) */}
+            <div className={styles.m_lang_row} role="group" aria-label={currentLang.ariaLabel}>
+              {LANGS.map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  lang={l.code}
+                  className={`${styles.m_lang_btn} ${l.code === lang ? styles.is_current : ''}`}
+                  aria-pressed={l.code === lang}
+                  onClick={() => setLang(l.code)}
+                >
+                  <Flag code={l.code} />
+                  <span className={l.code === 'ja' ? styles.lang_ja : undefined}>{l.name}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}

@@ -7,6 +7,7 @@ export type IconName =
   | 'chevron-right'
   | 'chevron-down'
   | 'close'
+  | 'settings'
   | 'info'
   | 'keyboard-arrow-left'
   | 'keyboard-arrow-right'

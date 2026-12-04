@@ -39,7 +39,6 @@ export const Footer: React.FC = () => {
               <Link to="/pub/technology/privacy-engine" className={styles.nav_link}>Privacy Engine</Link>
               <Link to="/pub/technology/virtual-face-ai" className={styles.nav_link}>Virtual Face AI</Link>
               <Link to="/pub/technology/smart-workflow" className={styles.nav_link}>Smart Workflow</Link>
-              <Link to="/pub/technology/ai-segmentation" className={styles.nav_link}>AI Segmentation</Link>
             </div>
           </div>
 

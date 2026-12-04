@@ -1,0 +1,192 @@
+/* 데모 헤더 로그인/계정 영역 (Figma 5165:2 · 5166:269 · 5166:300) */
+$hover-bg: var(--color-surface-gray); /* 호버 바닥(시안 별도 지정 없음) */
+
+.login {
+  font-family: var(--font-family-base);
+  font-size: 14rem;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.5;
+  /* 바닥이 글자보다 넓게 깔리도록 padding을 주고, 같은 만큼 음수 margin으로 배치는 그대로 유지 */
+  margin: -5.5rem -8rem;
+  padding: 5.5rem 8rem;
+  border: 0;
+  border-radius: 8rem;
+  background: none;
+  color: var(--color-text-gray-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: $hover-bg;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+  }
+}
+
+.wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+/* 계정 메뉴 트리거: 좌우 6 · 위아래 8 · 아바타 28 + 이름 + chevron 16 */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rem;
+  padding: 8rem 6rem;
+  border: 0;
+  border-radius: 8rem;
+  background: none;
+  color: var(--color-text-gray-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+
+  &:hover,
+  &.is_open {
+    background-color: $hover-bg;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+  }
+}
+
+/* 시안: 열림 상태에서 chevron 180° 회전 (닫힘 = 아래, 열림 = 위) */
+.chevron {
+  transition: transform 0.2s;
+}
+
+.is_open .chevron {
+  transform: rotate(180deg);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28rem;
+  height: 28rem;
+  margin-right: 4rem; /* 아바타-이름 간격 8 (trigger gap 4 + 4) */
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-family: var(--font-family-base);
+  font-size: 14rem; /* 미매핑: Figma Label/Field (14 · SemiBold 600) */
+  font-weight: 600;
+  line-height: 1;
+}
+
+.mo .avatar {
+  margin-right: 0;
+}
+
+.name {
+  font-family: var(--font-family-base);
+  font-size: 16rem;
+  font-weight: var(--font-weight-regular, 400);
+  line-height: 1.75;
+}
+
+/* 계정 패널: 폭 260 · 트리거 오른쪽 정렬 · 헤더 하단 + 8 */
+.panel {
+  position: absolute;
+  top: 60rem; /* PC: 헤더(60) 안에서 트리거 위 8 + 44 → 헤더 하단 + 8 */
+  right: 0;
+  z-index: 10;
+  width: 260rem;
+  padding: var(--spacing-8, 8rem) 0;
+  box-sizing: border-box;
+  background-color: var(--color-surface-white);
+  border: 1px solid var(--color-border-default);
+  border-radius: 12rem;
+  box-shadow: 4rem 4rem 4rem rgba(0, 0, 0, 0.1); /* Figma 그림자 4px */
+  text-align: left;
+}
+
+.mo .panel {
+  top: 57rem; /* MO: 헤더(54) 안에서 트리거 위 5 + 44 → 헤더 하단 + 8 */
+}
+
+.info {
+  padding: var(--spacing-8, 8rem) 0 var(--spacing-8, 8rem) var(--spacing-16, 16rem);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.row_name,
+.email,
+.logout {
+  font-family: var(--font-family-base);
+  font-size: 16rem;
+  line-height: 1.75;
+}
+
+.row_name {
+  margin: 0;
+  font-weight: var(--font-weight-bold, 700);
+  color: var(--color-text-black);
+}
+
+/* Account Settings/Button: 44×44 · 아이콘 24 */
+.settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44rem;
+  height: 44rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-gray-2);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+  }
+}
+
+.email {
+  margin: 0;
+  font-weight: var(--font-weight-regular, 400);
+  color: var(--color-text-gray-2);
+}
+
+.divider {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background-color: var(--color-border-default);
+}
+
+.logout {
+  display: block;
+  width: 100%;
+  padding: 10rem var(--spacing-16, 16rem);
+  border: 0;
+  background: none;
+  font-weight: var(--font-weight-regular, 400);
+  color: var(--color-text-black);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-surface-gray);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+}

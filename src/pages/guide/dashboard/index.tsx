@@ -6,6 +6,13 @@ const HISTORY_DATA: Record<string, { date: string; tag: string; content: string 
   '사용자 메인 (Header/Layout/Footer)': [
     { date: '2026.10.06', tag: '[진행중]', content: '페이지 최초 작업' },
     { date: '2026.10.23', tag: '[수정]', content: '피그마 v2 반영 (메인 비주얼 슬라이드 4종·기능별 결과 비교·처리 단계·활용 환경·도입 방식·FAQ·CTA, PC·MO)' },
+    { date: '2026.12.04', tag: '[수정]', content: '공통 Header 로그인 전/후 케이스 반영 (로그인 후: 계정 메뉴 트리거 — 아바타·이름·▾, PC 피그마 Header/v2 Auth=Logged in / 모바일은 시안 없어 계정 이름만 임시 표시)' },
+    { date: '2026.12.04', tag: '[추가]', content: '공통 Header 다국어 UI 반영 (PC 언어 버튼·목록 패널, MO 닫힌 헤더 국기 버튼·목록 패널, MO 전체 메뉴 언어 줄 / 언어 전환 로직 제외 · Figma v2.4 Language)' },
+    { date: '2026.12.04', tag: '[수정]', content: '공통 Header 로그인 문구 영문 \'Log in\' 고정, 버튼 문구 \'문의\'·\'체험\', 버튼 폭 글자 길이 hug(좌우 20, 최소 폭 없음 · 국문 68), MO 하단 버튼 순서(문의 채움 · 체험 테두리)' },
+    { date: '2026.12.04', tag: '[수정]', content: '공통 Header 로그인 후 UI 피그마 반영 (PC: 계정 메뉴 트리거 + 패널 260 — 이름·계정 설정 버튼·이메일·Log out / MO: 메뉴 하단 계정 블록) · Log out 시 로그인 전 상태로 복귀(목업)' },
+    { date: '2026.12.04', tag: '[수정]', content: '호버 효과 통일 — 흰색 8% 바닥(모서리 8)을 로그인 전 \'Log in\'에도 적용' },
+    { date: '2026.12.04', tag: '[추가]', content: '대시보드 메인 케이스 링크 추가 (로그인 전: /pub/main, 로그인 후: /pub/main?auth=in)' },
+    { date: '2026.12.04', tag: '[삭제]', content: 'Footer Technology 메뉴에서 AI Segmentation 링크 삭제 (미사용 결정)' },
   ],
   '제품소개': [
     { date: '2026.10.06', tag: '[진행중]', content: '페이지 최초 작업' },
@@ -85,8 +92,17 @@ const HISTORY_DATA: Record<string, { date: string; tag: string; content: string 
   '탈퇴완료': [
     { date: '2026.10.23', tag: '[완료]', content: '초안 작성 (시안 없음 · 비밀번호 재설정 완료 화면 구성 적용)' },
   ],
-  'Demo': [
-    { date: '2026.10.07', tag: '[진행중]', content: '데모 전용 레이아웃(DemoLayout) 신설 및 파일 드롭존·처리 옵션 사이드바 퍼블리싱' },
+  'Demo 첫 화면': [
+    { date: '2026.10.07', tag: '[진행중]', content: '데모 전용 레이아웃(DemoLayout) 신설 및 파일 드롭존·처리 옵션 사이드바 퍼블리싱 (이전 시안)' },
+    { date: '2026.12.04', tag: '[수정]', content: '피그마 xPrivacy Demo v2.5 반영 — 기존 디자인 폐기 후 첫 화면 재작성 (상단 바·샘플 미리보기·내 파일 업로드·샘플로 체험하기·이용 안내, PC / 모바일 시안 없어 세로 쌓기로 임시 대응)' },
+    { date: '2026.12.04', tag: '[수정]', content: 'DemoLayout을 바탕·여백 전용으로 재작성하고 기존 DemoHeader(컴포넌트·스타일) 삭제' },
+  ],
+  'Demo 편집 화면': [
+    { date: '2026.12.04', tag: '[추가]', content: '화면 단위 분리 — 편집 화면(/pub/demo/edit) 신규 (피그마 영상 결과 PC·모바일, 대상·방식·강도 선택, 정식 제품 안내, 재생 컨트롤)' },
+    { date: '2026.12.04', tag: '[수정]', content: '왼쪽 설정 열 스크롤 처리 — 공간이 부족하면 왼쪽 열만 스크롤, 스크롤 영역 항상 고정 / 카드 영역(360)은 그대로 두고 스크롤바는 오른쪽 바깥에 배치, 트랙은 문서 바탕색' },
+    { date: '2026.12.04', tag: '[수정]', content: '왼쪽 설정 열 간격을 창 크기와 무관한 PC 고정 값으로 조정(가장 긴 상태 = 블러 기준, 웹뷰 높이 약 905 이상에서 스크롤 없음) · 공간이 부족하면 스크롤 / 정식 제품 안내 \'도입 문의\' 버튼 위 최소 여백 확보' },
+    { date: '2026.12.04', tag: '[수정]', content: '편집 화면 전용 반응형 분기점 적용(1024 → 1100 변경) — 1100 이하는 모바일 구성(세로 한 열), 1101 이상은 PC 2열 (사이트 공통 분기점 768과 별개)' },
+    { date: '2026.12.04', tag: '[추가]', content: '로딩 케이스 반영 — 처리 중(?case=loading): 화면 전체 딤 + 영상 처리 중 안내 카드, 처리 중 칩·버튼 / 첫 화면에서 진입하면 처리 중 → 결과로 자동 전환(목업)' },
   ],
   'Brochure': [
     { date: '2026.10.15', tag: '[진행중]', content: '페이지 최초 작업 (Draft 초안 반영)' },
@@ -436,10 +452,19 @@ export default function PubIndex() {
                 <tr>
                   <td>1</td>
                   <td>사용자 메인 (Header/Layout/Footer)</td>
-                  <td><a href="/pub/main" target="_blank" rel="noreferrer">/pub/main</a></td>
+                  <td>
+                    <div>
+                      <a href="/pub/main" target="_blank" rel="noreferrer">/pub/main</a>
+                    </div>
+                    {/* 2026.12.04 추가: 공통 Header 로그인 전/후 케이스 */}
+                    <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                      <a href="/pub/main" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>로그인 전</a>
+                      <a href="/pub/main?auth=in" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>로그인 후</a>
+                    </div>
+                  </td>
                   <td>조찬기</td>
                   <td><span className="status done">완료</span></td>
-                  <td>2026.10.23</td>
+                  <td>2026.12.04</td>
                   <td>
                     <button type="button" className="btn-history" onClick={() => openHistoryPopup('사용자 메인 (Header/Layout/Footer)')}>수정내역</button>
                   </td>
@@ -653,18 +678,47 @@ export default function PubIndex() {
                 </tr>
                 <tr>
                   <td>19</td>
-                  <td>Demo</td>
-                  <td><a href="/pub/demo/demo" target="_blank" rel="noreferrer">/pub/demo/demo</a></td>
-                  <td>조찬기</td>
-                  <td><span className="status ing">진행중</span></td>
-                  <td>2026.10.22</td>
+                  <td>Demo 첫 화면</td>
                   <td>
-                    <button type="button" className="btn-history" onClick={() => openHistoryPopup('Demo')}>수정내역</button>
+                    <div>
+                      <a href="/pub/demo/demo" target="_blank" rel="noreferrer">/pub/demo/demo</a>
+                    </div>
+                    <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                      <a href="/pub/demo/demo" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>로그인 전</a>
+                      <a href="/pub/demo/demo?auth=in" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>로그인 후</a>
+                    </div>
+                  </td>
+                  <td>조찬기</td>
+                  <td><span className="status done">완료</span></td>
+                  <td>2026.12.04</td>
+                  <td>
+                    <button type="button" className="btn-history" onClick={() => openHistoryPopup('Demo 첫 화면')}>수정내역</button>
+                  </td>
+                </tr>
+                {/* 2026.12.04 추가: 화면 단위 — 편집 화면(케이스: 결과 / 처리 중 로딩) */}
+                <tr>
+                  <td>20</td>
+                  <td>Demo 편집 화면</td>
+                  <td>
+                    <div>
+                      <a href="/pub/demo/edit" target="_blank" rel="noreferrer">/pub/demo/edit</a>
+                    </div>
+                    <div style={{ marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                      <a href="/pub/demo/edit?case=result" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>결과</a>
+                      <a href="/pub/demo/edit?case=loading" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>처리 중 (로딩)</a>
+                      <a href="/pub/demo/edit?case=result&auth=in" target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 6px', background: 'var(--pub-surface)', border: '1px solid var(--pub-border)', borderRadius: '3px' }}>로그인 후</a>
+                    </div>
+                  </td>
+                  <td>조찬기</td>
+                  <td><span className="status done">완료</span></td>
+                  <td>2026.12.04</td>
+                  <td>
+                    <button type="button" className="btn-history" onClick={() => openHistoryPopup('Demo 편집 화면')}>수정내역</button>
                   </td>
                 </tr>
                 {/* 나중에 필요 시 사용하기 위해 임시 숨김 처리
                 <tr>
-                  <td>20</td>
+                  <td>21</td>
                   <td>이미지 체험</td>
                   <td><a href="/pub/demo/image" target="_blank" rel="noreferrer">/pub/demo/image</a></td>
                   <td>조찬기</td>
@@ -673,7 +727,7 @@ export default function PubIndex() {
                   <td>-</td>
                 </tr>
                 <tr>
-                  <td>21</td>
+                  <td>22</td>
                   <td>영상 체험</td>
                   <td><a href="/pub/demo/video" target="_blank" rel="noreferrer">/pub/demo/video</a></td>
                   <td>조찬기</td>

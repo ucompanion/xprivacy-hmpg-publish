@@ -1,0 +1,1031 @@
+@use './demo-shared' as *;
+
+/* 2026.12.04 추가: 편집 화면 전용 반응형 분기점 — 이 폭 이하는 모바일 구성(세로 한 열 · 모서리 20 · 여백 16).
+   사이트 공통(768)과 달리 편집 화면은 좌우 2열이 들어갈 폭이 필요해 독립적으로 1100으로 둡니다. */
+$edit-bp: 1100px;
+
+/* 미매핑: 스크롤바 막대 색 (primary 30% / 호버 50%) */
+$demo-scrollbar-thumb: rgba(59, 91, 255, 0.3);
+$demo-scrollbar-thumb-hover: rgba(59, 91, 255, 0.5);
+
+/* ==========================================================================
+ * Demo · 편집 화면 (Figma 02 · 영상 처리 중 4981:10534 / 03 · 영상 결과 4981:10643 / 03 · 모바일 4981:10748)
+ * 2026.12.04 추가: 기존 퍼블리싱 대신 시안대로 신규 작성
+ * PC(≥1101): 헤더 2칸 + [왼쪽 360 설정 열 | 오른쪽 영상 열]  /  MO(≤1100): 시안 390 기준 세로 한 열
+ * ========================================================================== */
+
+/* 레이아웃 간격: 편집 화면의 분기점(1100) 이하에서 모바일 규격(간격 12)으로 — DemoLayout 기본(768)보다 우선 */
+.layout.layout {
+  @media (max-width: $edit-bp) {
+    gap: var(--spacing-12, 12rem);
+  }
+}
+
+/* ---- Header Row ---- */
+.header_row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-16, 16rem);
+  flex-shrink: 0;
+
+  @media (max-width: $edit-bp) {
+    align-items: center;
+    gap: var(--spacing-12, 12rem);
+  }
+}
+
+/* Header A: 파일명 · 배지 · 닫기 (360 × 60) */
+.header_a {
+  @include demo-card($edit-bp);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12, 12rem);
+  flex: none;
+  width: 360rem;
+  height: 60rem;
+  padding: 0 14rem 0 var(--spacing-20, 20rem);
+
+  @media (max-width: $edit-bp) {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: 54rem;
+    gap: var(--spacing-8, 8rem);
+    padding: 0 var(--spacing-16, 16rem);
+  }
+}
+
+.file_name {
+  @include demo-body-strong;
+  max-width: 190rem;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-black);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @media (max-width: $edit-bp) {
+    max-width: 121rem;
+  }
+}
+
+.badge {
+  @include demo-caption-strong;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 60rem;
+  height: 24rem;
+  padding: 0 var(--spacing-10, 10rem);
+  border-radius: 12rem;
+  background-color: var(--color-surface-gray);
+  color: var(--color-text-gray-2);
+}
+
+.btn_close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 32rem;
+  height: 32rem;
+  margin-left: auto;
+  border: 1px solid var(--color-border-default);
+  border-radius: 12rem;
+  color: var(--color-text-gray-1);
+  text-decoration: none;
+}
+
+/* Header B (PC): 파일 선택 / 보기 전환 / 도입 문의·로그인 */
+.header_b {
+  @include demo-card($edit-bp);
+  overflow: visible; /* 계정 패널이 카드 밖으로 펼쳐짐 */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 60rem;
+  padding: 0 var(--spacing-20, 20rem) 0 var(--spacing-16, 16rem);
+
+  @media (max-width: $edit-bp) {
+    display: none;
+  }
+}
+
+.file_buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8, 8rem);
+  flex: none;
+  /* 모바일 보기 바에서는 4 */
+  @media (max-width: $edit-bp) {
+    gap: 4rem;
+  }
+}
+
+.btn_file {
+  @include demo-body-strong;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 36rem;
+  padding: 0 var(--spacing-16, 16rem);
+  border-radius: $demo-radius-control;
+  background-color: var(--color-surface-gray);
+  color: var(--color-text-gray-2);
+  text-decoration: none;
+  white-space: nowrap;
+
+  @media (max-width: $edit-bp) {
+    @include demo-caption-strong;
+    padding: 0 var(--spacing-10, 10rem);
+    color: var(--color-text-black);
+  }
+}
+
+/* 보기 전환 · 원본 / 비식별 결과 — PC는 Header B 가운데 */
+.view_toggle {
+  display: flex;
+  gap: 4rem;
+  padding: 4rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: $demo-radius-control;
+  background-color: var(--color-surface-white);
+
+  .header_b & {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  @media (max-width: $edit-bp) {
+    padding: 3rem;
+  }
+}
+
+.view_btn {
+  @include demo-body-strong;
+  padding: 6rem var(--spacing-16, 16rem);
+  border: 0;
+  border-radius: 12rem;
+  background: none;
+  color: var(--color-text-gray-2);
+  cursor: pointer;
+  white-space: nowrap;
+
+  &.is_active {
+    background-color: var(--color-primary);
+    color: var(--color-text-inverse);
+  }
+
+  @media (max-width: $edit-bp) {
+    padding: 5rem var(--spacing-10, 10rem);
+  }
+}
+
+.top_actions {
+  @include demo-top-actions;
+}
+
+.btn_inquiry {
+  @include demo-inquiry-button;
+}
+
+/* Header B (MO): 로그인만 */
+.header_login_mo {
+  display: none;
+
+  @media (max-width: $edit-bp) {
+    @include demo-card($edit-bp);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    height: 54rem;
+    padding: 0 5.5rem; /* 시안 71 = 안쪽 여백 5.5 + 계정 트리거 60 + 5.5 */
+    overflow: visible; /* 계정 패널이 카드 밖으로 펼쳐짐 */
+    min-width: 71rem;
+  }
+}
+
+/* 모바일 보기 바: 보기 전환 + 파일 선택 */
+.m_bar {
+  display: none;
+
+  @media (max-width: $edit-bp) {
+    @include demo-card($edit-bp);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    height: 48rem;
+    padding: 0 var(--spacing-16, 16rem);
+  }
+}
+
+/* ---- Body ---- */
+.body {
+  /* 2026.12.04 수정: 왼쪽 열 간격 — 창 크기에 따라 변하지 않는 PC용 고정 값(시안 1080 값보다 살짝만 촘촘).
+     가장 긴 상태(블러·모자이크: 강도 슬라이더 표시)에서도 웹뷰 높이 약 905 이상이면 스크롤 없이 들어가고, 이보다 낮으면 왼쪽 열 스크롤로 처리합니다.
+     높이가 더 크면 남는 공간은 '도입 문의' 버튼 위로 모입니다. */
+  --e-col-gap: 12rem;      /* 왼쪽 열 카드 사이 (시안 16) */
+  --e-card-pad: 16rem;     /* 카드 안쪽 여백 (시안 20) */
+  --e-settings-gap: 20rem; /* 비식별 설정 항목 사이 (시안 28) */
+  --e-locked-gap: 10rem;   /* 정식 제품 안내 항목 사이 (시안 20) */
+  --e-thumb: 44rem;        /* 같은 사람 묶기 예시 썸네일 (시안 64) */
+  --e-tile-h: 60rem;       /* 방식 타일 높이 (시안 68) */
+  --e-field-gap: 8rem;     /* 항목 제목 ↔ 입력 */
+  --e-seg-h: 44rem;        /* 대상 세그먼트 높이 */
+  --e-strength-gap: 10rem; /* 강도 영역 줄 사이 */
+  --e-act-gap: 8rem;       /* 결과 및 실행 줄 사이 (시안 10) */
+  --e-btn-min: 16rem;      /* 정식 제품 안내 '도입 문의' 버튼 위 최소 여백 */
+
+  display: flex;
+  gap: var(--spacing-16, 16rem);
+  flex: 1 1 auto;
+  min-height: 0;
+  /* PC: 화면 높이에 맞춰 (바깥 여백 × 2 + 헤더 60 + 간격 16) */
+  height: calc(100svh - 108rem);
+  min-height: 480rem; /* 이보다 낮은 화면에서만 페이지 스크롤 · 그 위로는 왼쪽 열이 스크롤 */
+
+  @media (max-width: $edit-bp) {
+    flex-direction: column;
+    gap: var(--spacing-12, 12rem);
+    height: auto;
+    min-height: 0;
+  }
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-col-gap, 16rem);
+  flex: none;
+  /* 2026.12.04 수정: 카드 영역(360)은 그대로 두고, 스크롤바는 그 오른쪽 바깥(카드 4 + 스크롤바 8)에 둡니다.
+     마이너스 margin으로 스크롤 영역(12)을 열 사이 간격(16) 안에 넣어, 영상 열의 위치는 시안 그대로 유지합니다. */
+  width: 372rem;
+  margin-right: -12rem;
+  padding-right: 4rem;
+  box-sizing: border-box;
+  min-height: 0;
+  /* 필요할 때만이 아니라 항상 스크롤 영역을 확보(고정) — 내용이 다 들어가면 트랙은 바탕색과 같아 보이지 않음 */
+  overflow-y: scroll;
+
+  /* 스크롤바: 트랙은 문서 바탕색, 막대는 바탕에 묻히는 연한 primary (Chromium · Safari) */
+  &::-webkit-scrollbar {
+    width: 8rem;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--demo-bg);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 4rem;
+    background-color: $demo-scrollbar-thumb;
+
+    &:hover {
+      background-color: $demo-scrollbar-thumb-hover;
+    }
+  }
+
+  /* Firefox: 표준 속성 (::-webkit-scrollbar를 지원하는 브라우저에서는 쓰지 않음 — 쓰면 위 커스텀이 무시됨) */
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: $demo-scrollbar-thumb var(--demo-bg);
+  }
+
+  /* 모바일: 열 구분 없이 카드를 시안 순서(영상 → 컨트롤 → 설정 → 정식 안내 → 결과)로 배치 */
+  @media (max-width: $edit-bp) {
+    display: contents;
+  }
+}
+
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16, 16rem);
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+
+  @media (max-width: $edit-bp) {
+    display: contents;
+  }
+}
+
+.card {
+  @include demo-card($edit-bp);
+  flex-shrink: 0;
+}
+
+/* ---- 비식별 설정 ---- */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-settings-gap, 28rem);
+  padding: var(--e-card-pad, 20rem);
+
+  @media (max-width: $edit-bp) {
+    order: 3;
+    gap: var(--spacing-16, 16rem);
+    padding: var(--spacing-16, 16rem);
+  }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8, 8rem);
+}
+
+/* 비식별 설정 제목은 모바일에서만 */
+.status_title {
+  @include demo-body-strong;
+  display: none;
+  color: var(--color-text-black);
+
+  @media (max-width: $edit-bp) {
+    display: inline;
+  }
+}
+
+.chip {
+  @include demo-caption-strong;
+  display: inline-flex;
+  align-items: center;
+  gap: 4rem;
+  padding: 3rem 10rem 3rem 8rem;
+  border-radius: 12rem;
+}
+
+.chip_processing {
+  background-color: var(--color-surface-blue-subtle);
+  color: var(--color-primary);
+}
+
+.chip_done {
+  background-color: var(--color-status-success-bg);
+  color: var(--color-status-success);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-field-gap, 8rem);
+}
+
+.field_label {
+  @include demo-caption-strong;
+  margin: 0;
+  color: var(--color-text-gray-1);
+}
+
+/* SVC/Target Segmented */
+.segmented {
+  display: flex;
+  gap: 4rem;
+  box-sizing: border-box;
+  height: var(--e-seg-h, 44rem);
+  padding: 4rem;
+  border-radius: $demo-radius-control;
+  background-color: var(--color-surface-gray);
+}
+
+.segment {
+  @include demo-body-strong;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rem;
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 12rem;
+  background: none;
+  color: var(--color-text-gray-2);
+  cursor: pointer;
+
+  &.is_active {
+    border-color: var(--color-border-strong);
+    background-color: var(--color-surface-white);
+    color: var(--color-text-black);
+  }
+}
+
+/* SVC/Method Tile */
+.tiles {
+  display: flex;
+  gap: var(--spacing-8, 8rem);
+}
+
+.tile {
+  @include demo-caption-strong;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6rem;
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--e-tile-h, 68rem);
+  border: 0;
+  border-radius: $demo-radius-control;
+  background-color: var(--color-surface-gray);
+  color: var(--color-text-gray-1);
+  cursor: pointer;
+
+  &.is_active {
+    background-color: var(--color-primary);
+    color: var(--color-text-inverse);
+  }
+}
+
+/* SVC/Strength */
+.strength {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-strength-gap, 10rem);
+}
+
+.strength_head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8, 8rem);
+  justify-content: space-between;
+}
+
+.strength_value {
+  @include demo-body-strong;
+  color: var(--color-text-accent);
+}
+
+/* 슬라이더: 트랙 4 · 채움 primary · 썸 16 (흰 원 + primary 3px 테두리) */
+.slider {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 16rem;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(
+      to right,
+      var(--color-primary) var(--fill, 50%),
+      var(--color-surface-gray) var(--fill, 50%)
+    )
+    center / 100% 4rem no-repeat;
+  border-radius: 2rem;
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 16rem;
+    height: 16rem;
+    box-sizing: border-box;
+    border: 3rem solid var(--color-primary);
+    border-radius: 50%;
+    background-color: var(--color-surface-white);
+  }
+
+  &::-moz-range-thumb {
+    width: 16rem;
+    height: 16rem;
+    box-sizing: border-box;
+    border: 3rem solid var(--color-primary);
+    border-radius: 50%;
+    background-color: var(--color-surface-white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4rem;
+  }
+}
+
+.strength_ends {
+  @include demo-caption;
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-gray-2);
+}
+
+/* ---- 정식 제품 안내 ---- */
+.locked {
+  display: flex;
+  flex-direction: column;
+  /* 남는 높이는 채우되, 공간이 부족해도 내용 높이 아래로는 줄어들지 않음(부족분은 왼쪽 열 스크롤) */
+  flex: 1 0 auto;
+  padding: var(--e-card-pad, 20rem);
+  background-color: var(--color-surface-gray);
+
+  @media (max-width: $edit-bp) {
+    order: 4;
+    flex: none;
+    gap: var(--spacing-16, 16rem);
+    padding: var(--spacing-16, 16rem);
+  }
+}
+
+.locked_head {
+  @include demo-body-strong;
+  display: flex;
+  align-items: center;
+  gap: 6rem;
+  color: var(--color-text-disabled);
+}
+
+.locked_options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-locked-gap, 20rem);
+  padding-top: var(--e-locked-gap, 20rem);
+  padding-bottom: var(--e-btn-min, 16rem); /* 도입 문의 버튼 위 최소 여백 */
+
+  @media (max-width: $edit-bp) {
+    gap: 10rem;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+.locked_faces {
+  display: flex;
+  gap: var(--spacing-8, 8rem);
+  opacity: 0.65;
+  mix-blend-mode: luminosity;
+}
+
+.locked_face {
+  position: relative;
+  width: var(--e-thumb, 64rem);
+  height: var(--e-thumb, 64rem);
+  border-radius: 12rem;
+  overflow: hidden;
+
+  img {
+    position: absolute;
+    width: 833.33%;
+    height: 833.33%;
+    max-width: none;
+  }
+
+  @media (max-width: $edit-bp) {
+    width: 56rem;
+    height: 56rem;
+  }
+}
+
+.locked_row {
+  @include demo-caption-strong;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--e-row-h, 22rem);
+  color: var(--color-text-disabled);
+}
+
+.swatches {
+  position: relative;
+  flex: none;
+  width: 132rem;
+  height: 20rem;
+
+  img {
+    position: absolute;
+    top: -2rem;
+    left: -2rem;
+    width: 134rem;
+    height: 24rem;
+    max-width: none;
+  }
+}
+
+.toggle {
+  display: block;
+  width: 36rem;
+  height: 20rem;
+}
+
+.premium {
+  @include demo-caption-strong;
+  padding: 1px 8rem;
+  border-radius: 10rem;
+  background-color: var(--color-surface-blue-subtle);
+  color: var(--color-text-gray-2);
+  opacity: 0.75;
+}
+
+.btn_locked_inquiry {
+  @include demo-button;
+  @include demo-button-primary;
+  gap: 4rem;
+  width: 100%;
+  /* 2026.12.04 수정: 남는 높이는 버튼 위로 밀어 주되(auto), 공간이 부족해도 최소 여백(--e-btn-min)은 항상 확보 */
+  margin-top: auto;
+  flex-shrink: 0;
+
+  @media (max-width: $edit-bp) {
+    margin-top: 0;
+  }
+}
+
+/* ---- 결과 및 실행 ---- */
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-act-gap, 10rem);
+  padding: var(--e-card-pad, 20rem);
+
+  @media (max-width: $edit-bp) {
+    order: 5;
+    gap: var(--spacing-8, 8rem);
+    padding: var(--spacing-16, 16rem);
+  }
+}
+
+.action_buttons {
+  display: flex;
+  gap: var(--spacing-8, 8rem);
+  width: 100%;
+}
+
+.btn {
+  @include demo-button;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.btn_primary {
+  @include demo-button-primary;
+}
+
+.btn_secondary {
+  background-color: var(--color-surface-gray);
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+
+.action_summary {
+  @include demo-caption;
+  margin: 0;
+  color: var(--color-text-gray-1);
+}
+
+.action_note {
+  @include demo-caption;
+  margin: 0;
+  color: var(--color-text-gray-2);
+}
+
+/* ---- 영상 카드 · 16:9 ---- */
+.video_card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-height: 0;
+  box-sizing: border-box;
+  border-radius: $demo-radius-card;
+  background-color: var(--color-surface-gray);
+  overflow: hidden;
+
+  /* 안쪽 테두리 1px (레이아웃 크기에 포함 · 영상 위에 겹쳐 그림) */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 1px solid $demo-card-border;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  @media (max-width: $edit-bp) {
+    order: 1;
+    flex: none;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 20rem;
+  }
+}
+
+/* 프레임: 카드 높이에 맞춘 16:9(시안 1518.222 × 854)를 가운데 두고 좌우는 잘림 */
+.media {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  transform: translate(-50%, -50%);
+
+  @media (max-width: $edit-bp) {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.media_img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.face {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+}
+
+.media_label {
+  @include demo-caption-strong;
+  position: absolute;
+  right: 35rem;
+  bottom: 12rem;
+  padding: 4rem 10rem;
+  border-radius: var(--btn-radius, 6rem);
+  background-color: var(--color-surface-header-opaque);
+  color: var(--color-text-inverse);
+  opacity: 0.85;
+
+  @media (max-width: $edit-bp) {
+    right: 12rem;
+  }
+}
+
+/* ---- 재생 컨트롤 카드 ---- */
+.player {
+  position: relative;
+  overflow: visible; /* 재생 속도 목록이 카드 위로 펼쳐지도록 */
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8rem);
+  height: 86rem;
+  padding: 12rem var(--spacing-24, 24rem);
+
+  @media (max-width: $edit-bp) {
+    order: 2;
+    padding: 12rem var(--spacing-16, 16rem);
+  }
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12, 12rem);
+  height: 18rem;
+
+  @media (max-width: $edit-bp) {
+    gap: var(--spacing-8, 8rem);
+  }
+}
+
+.time {
+  @include demo-caption;
+  flex: none;
+  width: 25rem;
+  color: var(--color-text-gray-2);
+}
+
+.time_end {
+  text-align: right;
+}
+
+/* 영상 타임라인: 전체 트랙 4 · 재생 위치(진행률 아님) 25% */
+.track {
+  position: relative;
+  flex: 1 1 0;
+  height: 12rem;
+}
+
+.track_bar,
+.track_fill {
+  position: absolute;
+  top: 4rem;
+  left: 0;
+  height: 4rem;
+  border-radius: 2rem;
+}
+
+.track_bar {
+  right: 0;
+  background-color: var(--color-surface-gray);
+}
+
+.track_fill {
+  width: 25%;
+  background-color: var(--color-primary);
+}
+
+.track_head {
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 12rem;
+  height: 12rem;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  transform: translateX(-50%);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4rem;
+}
+
+.icon_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36rem;
+  height: 36rem;
+  padding: 0;
+  border: 0;
+  border-radius: 12rem;
+  background: none;
+  color: var(--color-text-gray-1);
+  cursor: pointer;
+}
+
+.icon_btn_play {
+  border-radius: 20rem;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+
+  @media (max-width: $edit-bp) {
+    border-radius: 18rem;
+  }
+}
+
+/* 재생 속도 · 1x: 카드 오른쪽 아래 */
+.speed_wrap {
+  position: absolute;
+  right: 23rem;
+  bottom: 11.5rem;
+
+  @media (max-width: $edit-bp) {
+    right: 15rem;
+  }
+}
+
+.speed {
+  @include demo-body-strong;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8, 8rem);
+  box-sizing: border-box;
+  width: 63rem;
+  height: 35rem;
+  padding: 6rem 10rem 6rem 12rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: 12rem;
+  background-color: var(--color-surface-gray);
+  color: var(--color-text-black);
+  cursor: pointer;
+}
+
+/* 위로 펼쳐지는 드롭다운이라 닫힌 상태의 화살표는 위(▲), 열리면 아래(▼)로 뒤집힘 */
+.speed_chevron {
+  transform: rotate(180deg);
+  transition: transform 0.2s;
+}
+
+.speed.is_open .speed_chevron {
+  transform: rotate(0deg);
+}
+
+/* 목록: 버튼 위쪽으로 펼침 · 버튼과 같은 폭 */
+.speed_list {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4rem);
+  z-index: 2;
+  width: 63rem;
+  margin: 0;
+  padding: 4rem 0;
+  list-style: none;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-default);
+  border-radius: 12rem;
+  background-color: var(--color-surface-white);
+  box-shadow: 4rem 4rem 4rem rgba(0, 0, 0, 0.1);
+}
+
+.speed_item {
+  @include demo-body-strong;
+  display: block;
+  width: 100%;
+  height: 32rem;
+  padding: 0 12rem;
+  border: 0;
+  background: none;
+  color: var(--color-text-black);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-surface-gray);
+  }
+
+  &.is_current {
+    color: var(--color-primary);
+  }
+}
+
+/* ---- 처리 중: 화면 전체 딤 + 안내 카드 ---- */
+.dim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--zindex-layout, 100);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-16, 16rem);
+  background-color: $demo-dim;
+}
+
+/* SVC/Status Card · Processing (420 × 125) */
+.status_card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16, 16rem);
+  box-sizing: border-box;
+  width: 420rem;
+  max-width: 100%;
+  padding: var(--spacing-24, 24rem);
+  border: 1px solid var(--color-border-default);
+  border-radius: 16rem;
+  background-color: var(--color-surface-white);
+  box-shadow: $demo-shadow-card;
+}
+
+.upload_done {
+  @include demo-caption;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8, 8rem);
+  color: var(--color-text-gray-1);
+
+  i {
+    color: var(--color-status-success);
+  }
+}
+
+.processing {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12, 12rem);
+}
+
+.spinner {
+  flex: none;
+  width: 28rem;
+  height: 28rem;
+  animation: demo-spin 0.9s linear infinite;
+}
+
+@keyframes demo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+.processing_text {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.processing_title {
+  @include demo-body-strong;
+  margin: 0;
+  color: var(--color-text-black);
+}
+
+.processing_desc {
+  @include demo-caption;
+  margin: 0;
+  color: var(--color-text-gray-2);
+}

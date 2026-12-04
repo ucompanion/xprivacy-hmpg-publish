@@ -288,19 +288,177 @@
   gap: var(--spacing-24, 24rem); /* Figma: spacing/24 */
 }
 
+/* 호버 효과: 흰색 8% 바닥 · 모서리 8 (Figma Language Menu/Flag · Account Menu Hover BG와 동일 — 로그인 전 'Log in'에도 같이 적용) */
+$header-hover-bg: rgba(255, 255, 255, 0.08); // text/inverse 8%
+
 .login_link {
-  padding: 0;
+  /* 바닥이 글자보다 넓게 깔리도록 padding을 주고, 같은 만큼 음수 margin으로 배치 위치는 그대로 유지 */
+  margin: -8rem -6rem;
+  padding: 8rem 6rem;
   border: 0;
+  border-radius: 8rem;
   background: none;
   cursor: pointer;
   @include text-body; /* Figma: v2/PC/Body */
   color: var(--color-text-inverse, #ffffff);
   text-decoration: none;
-  transition: opacity 0.2s;
+  transition: background-color 0.2s;
   white-space: nowrap;
 
   &:hover {
-    opacity: 0.8;
+    background-color: $header-hover-bg;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+  }
+}
+
+/* 2026.12.04 수정: 로그인 후 계정 메뉴 (Figma Header/v2.4 Account Menu · Account Menu/Panel/v2.4)
+   트리거: 좌우 6 · 위아래 8 · 아바타 28 + 이름 + chevron 16 · 열림 시 chevron 180° / 패널: 폭 260 · 헤더 하단 + 8 · 오른쪽 정렬
+   이름 색 #f1f3f4(text/inverse-subtle)는 프로젝트 토큰 짝이 없어 미매핑 */
+$account-text-inverse-subtle: #f1f3f4; // 미매핑: Figma text/inverse-subtle
+
+.account_wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.account {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rem;
+  padding: 8rem 6rem;
+  border: 0;
+  border-radius: 8rem;
+  background: none;
+  cursor: pointer;
+  color: $account-text-inverse-subtle;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+
+  &:hover,
+  &.is_open {
+    background-color: $header-hover-bg;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+  }
+
+  &.is_open .account_chevron {
+    transform: rotate(180deg);
+  }
+}
+
+.account_profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rem;
+}
+
+.account_chevron {
+  color: var(--color-text-inverse, #ffffff);
+  transition: transform 0.2s;
+}
+
+.account_avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse, #ffffff);
+  /* 미매핑: Figma Label/Field (14 · SemiBold 600) — 프로젝트 믹스인 없음 */
+  font-size: 14rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.account_name {
+  @include text-body;
+}
+
+.account_panel {
+  position: absolute;
+  top: 67rem; /* 헤더 하단(73) + 8 − 트리거 위쪽 여백(14) */
+  right: 0;
+  z-index: 1;
+  width: 260rem;
+  padding: var(--spacing-8, 8rem) 0;
+  box-sizing: border-box;
+  background-color: var(--color-surface-white, #ffffff);
+  border: 1px solid var(--color-border-default, #e8eaed);
+  border-radius: 12rem;
+  box-shadow: 4rem 4rem 4rem rgba(0, 0, 0, 0.1); /* Figma 그림자 4px */
+}
+
+.account_info {
+  padding: var(--spacing-8, 8rem) 0 var(--spacing-8, 8rem) var(--spacing-16, 16rem);
+}
+
+.account_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.account_row_name {
+  @include text-body;
+  margin: 0;
+  font-weight: var(--font-weight-bold, 700);
+  color: var(--color-text-black, #000000);
+}
+
+/* Account Settings/Button/v2.4: 44×44 · 아이콘 24 */
+.account_settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44rem;
+  height: 44rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-gray-2, #5f6368);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+  }
+}
+
+.account_email {
+  @include text-body;
+  margin: 0;
+  color: var(--color-text-gray-2, #5f6368);
+}
+
+.account_divider {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background-color: var(--color-border-default, #e8eaed);
+}
+
+.account_logout {
+  @include text-body;
+  display: block;
+  width: 100%;
+  padding: 10rem var(--spacing-16, 16rem);
+  border: 0;
+  background: none;
+  color: var(--color-text-black, #000000);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-surface-gray);
   }
 }
 
@@ -315,7 +473,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100rem;
+  /* 2026.12.04 수정: 폭은 글자 길이에 맞춘 hug (좌우 20) — Figma 실측 국문 68 · 영문 97 · 일문 104 */
   height: var(--size-button-header-height, 39rem); /* Figma: size/button/header-height (39) */
   padding: 0 var(--spacing-20, 20rem);
   border-radius: var(--btn-radius, 6rem);
@@ -339,13 +497,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100rem;
+  /* 2026.12.04 수정: 좌우 18 + 테두리 2 = 20 hug — Figma 실측 국문 68 · 영문 100 · 일문 104 */
   height: var(--size-button-header-height, 39rem); /* Figma: size/button/header-height (39) */
-  padding: 0 22rem;
+  padding: 0 18rem;
   border-radius: var(--btn-radius, 6rem);
   background-color: transparent;
   color: var(--color-text-inverse, #ffffff);
-  border: 1px solid var(--color-border-inverse, #ffffff); /* Figma: border/inverse (1px) */
+  border: 2px solid var(--color-border-inverse, #ffffff); /* 2026.12.04 수정: Figma 테두리 2px */
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
@@ -355,6 +513,159 @@
   &:hover {
     background-color: rgba(255, 255, 255, 0.12);
     transform: translateY(-1rem);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2026.12.04 추가: 언어 메뉴 (Figma Language Menu/Flag · Language Menu/Flag/Panel · Language Row/Mobile)
+   트리거 56×44(좌우 6) · 국기 24×16 + 4 + chevron 16 · Hover 흰색 8% 배경(radius 8) · Focus 2px primary · Open 화살표 180°
+   목록은 헤더 밖으로 표시(overflow visible) · 헤더 하단 + 8 · 오른쪽 정렬
+-------------------------------------------------------------------------- */
+.lang {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.flag {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 24rem;
+  height: 16rem;
+  border-radius: 2rem;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 안쪽 선: black 12% 1px */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 2rem;
+    pointer-events: none;
+  }
+}
+
+.lang_trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rem;
+  height: 44rem;
+  padding: 0 6rem;
+  border: 0;
+  border-radius: 8rem;
+  background: none;
+  color: var(--color-text-inverse, #ffffff);
+  cursor: pointer;
+
+  &:hover,
+  &.is_open {
+    background-color: rgba(255, 255, 255, 0.08); /* text/inverse 8% */
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 0;
+  }
+
+  &.is_open .lang_chevron {
+    transform: rotate(180deg);
+  }
+}
+
+.lang_chevron {
+  transition: transform 0.2s;
+}
+
+.lang_panel {
+  position: absolute;
+  top: 67rem; /* 헤더 하단(73) + 8 − 트리거 위쪽 여백(14) */
+  right: 0;
+  z-index: 1;
+  width: 160rem;
+  margin: 0;
+  padding: var(--spacing-8, 8rem) 0;
+  list-style: none;
+  background-color: var(--color-surface-white, #ffffff);
+  border-radius: 12rem; /* Figma radius/box */
+  box-shadow: 4rem 4rem 4rem rgba(0, 0, 0, 0.1); /* Figma 그림자 4px — 프로젝트 토큰 없음 */
+}
+
+.lang_item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 44rem;
+  padding: 0 var(--spacing-16, 16rem);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  @include text-body;
+  color: var(--color-text-black, #000000);
+  text-align: left;
+
+  &:hover {
+    background-color: var(--color-surface-gray);
+  }
+
+  &.is_current {
+    color: var(--color-primary); /* 현재 언어: brand/primary + 체크 */
+  }
+}
+
+.lang_item_label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rem;
+}
+
+/* 일본어 글꼴: Noto Sans JP 임시 (Pretendard JP 공유 글꼴 등록 후 교체 — Figma 확인 필요사항 4) */
+.lang_ja {
+  font-family: 'Noto Sans JP', var(--font-family-base);
+}
+
+/* MO 닫힌 헤더의 국기 버튼 · PC에서는 숨김 */
+.m_lang {
+  position: relative;
+  display: none;
+  align-items: center;
+  margin-left: auto;
+}
+
+.lang_panel_mo {
+  top: calc(100% + 8rem);
+}
+
+/* MO 전체 메뉴 하단 언어 줄: 상단 구분선 1px · 버튼 3등분 44 · 국기–언어명 6 · 현재 primary / 나머지 gray-2 */
+.m_lang_row {
+  display: flex;
+  width: 100%;
+  border-top: 1px solid var(--color-border-default, #e8eaed);
+}
+
+.m_lang_btn {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6rem;
+  height: 44rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  @include text-body;
+  color: var(--color-text-gray-2, #5f6368);
+
+  &.is_current {
+    color: var(--color-primary);
   }
 }
 
@@ -481,7 +792,9 @@
   flex-direction: column;
   align-items: center;
   gap: var(--spacing-12, 12rem);
-  padding: var(--spacing-32, 32rem) var(--spacing-20, 20rem) var(--spacing-40, 40rem);
+  /* 2026.12.04 수정: 상단 구분선 1px · padding 20 20 22 (Figma Actions 261) */
+  padding: var(--spacing-20, 20rem) var(--spacing-20, 20rem) 22rem;
+  border-top: 1px solid var(--color-border-default, #e8eaed);
 }
 
 .m_button.m_button {
@@ -491,6 +804,26 @@
 /* Secondary: 테두리 border/default #E8EAED · 남색 글자 (Core bordered 기본 #C8D2DF보다 연함 → 클래스 3회로 Core 선택자를 이김) */
 .m_button_secondary.m_button_secondary.m_button_secondary {
   border-color: var(--color-border-default, #e8eaed);
+}
+
+.m_account {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.m_account_info {
+  padding: var(--spacing-8, 8rem) 0;
+}
+
+.m_account_logout {
+  @include text-body;
+  padding: 10rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-black, #000000);
+  text-align: left;
+  cursor: pointer;
 }
 
 .mobile_login_link {
@@ -517,6 +850,10 @@
   }
 
   .hamburger {
+    display: flex;
+  }
+
+  .m_lang {
     display: flex;
   }
 }
