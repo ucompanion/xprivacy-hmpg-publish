@@ -1,5 +1,5 @@
 /**
- * 사전 렌더링 (2026.12.04 추가)
+ * 사전 렌더링
  * 순서: vite build(클라이언트, dist) → vite build --ssr(dist-ssr) → 이 스크립트
  * - 공개 페이지마다 dist/<주소>/index.html 을 만들어 본문과 title·meta·canonical·구조화 데이터를 HTML에 넣습니다.
  * - 404 안내 화면을 dist/404.html 로 만듭니다 (배포 서버가 없는 주소에 404 응답으로 내려줌).

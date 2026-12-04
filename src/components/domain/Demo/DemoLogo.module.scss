@@ -1,0 +1,13 @@
+.logo {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-start;
+  width: var(--demo-logo-w, 144.88rem);
+  line-height: 0;
+}
+
+.img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

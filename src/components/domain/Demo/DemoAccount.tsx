@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../core/Icon/Icon';
 import styles from './DemoAccount.module.scss';
 
-/** 2026.12.04 추가: 데모 로그인 후 계정 표시 (퍼블리싱 목업 · 실제 서비스에서는 로그인 세션의 사용자 정보로 교체) */
+/** 데모 로그인 후 계정 표시 (퍼블리싱 목업 · 실제 서비스에서는 로그인 세션의 사용자 정보로 교체) */
 const MOCK_USER = { name: '홍길동', initial: '홍', email: 'name@company.com' };
 
 interface DemoAccountProps {

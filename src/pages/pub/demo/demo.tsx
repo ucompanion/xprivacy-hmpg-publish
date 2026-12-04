@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import DemoLayout from '../layouts/DemoLayout';
 import { DemoAccount } from '../../../components/domain/Demo/DemoAccount';
+import { DemoLogo } from '../../../components/domain/Demo/DemoLogo';
 import { DemoIcon } from '../../../components/domain/Demo/DemoIcon';
 import { ENTRY_FACES } from '../../../components/domain/Demo/demoFaces';
 import styles from './demo.module.scss';
@@ -20,7 +21,7 @@ const formatTime = (sec: number) => {
 };
 
 /** 체험 모드별 문구·허용 형식 (GNB Demo > 이미지 체험 / 영상 체험이 ?mode=image | video 로 진입) */
-// 2026.12.04 추가: 이미지/영상 체험 모드 구분 (?mode=) — 모드별 샘플·업로드 형식·문구
+// 체험 모드(?mode=image|video)별 샘플·업로드 형식·문구
 const MODE_TEXT = {
   video: {
     desc: '샘플을 선택하거나 영상을 올려 비식별화 결과를 확인해 보세요.',
@@ -66,7 +67,7 @@ export default function PubDemoDemo() {
     const v = videoRef.current;
     if (v && v.readyState >= 1) setDuration(v.duration);
   }, [mode]);
-  // 2026.12.04 수정: 영상 모드 재생 버튼은 편집 화면 이동 없이 제자리 재생/일시정지
+  // 재생 버튼은 편집 화면으로 이동하지 않고 제자리에서 재생/일시정지
   const togglePlay = () => {
     const v = videoRef.current;
     if (!v) return;
@@ -94,13 +95,21 @@ export default function PubDemoDemo() {
 
   return (
     <DemoLayout>
-      {/* SVC/Top Bar */}
-      <header className={styles.top_bar}>
-        <p className={styles.top_title}>xPrivacy Demo</p>
-        <div className={styles.top_actions}>
-          <Link to="/pub/contact/inquiry" className={styles.btn_inquiry}>도입 문의</Link>
-          {/* 2026.12.04 추가: 로그인 전/후 케이스 (DemoAccount) */}
-          <DemoAccount />
+      {/* SVC/Top Bar — PC: 로고(카드 없음) + 제목·도입 문의·로그인 카드 / MO: 로고 + 도입 문의·로그인 */}
+      <header className={styles.top}>
+        <DemoLogo className={styles.top_logo} />
+        <div className={styles.top_bar}>
+          <p className={styles.top_title}>xPrivacy Demo</p>
+          <div className={styles.top_actions}>
+            <Link to="/pub/contact/inquiry" className={styles.btn_inquiry}>도입 문의</Link>
+            <DemoAccount />
+          </div>
+        </div>
+        <div className={styles.top_mo}>
+          <Link to="/pub/contact/inquiry" className={styles.mo_inquiry}>도입 문의</Link>
+          <div className={styles.mo_login}>
+            <DemoAccount variant="mo" />
+          </div>
         </div>
       </header>
 

@@ -2,22 +2,94 @@
 
 /* ==========================================================================
  * Demo · 첫 화면 (Figma 01 · 첫 화면 4981:10442, PC 1920)
- * 2026.12.04 수정: 기존 퍼블리싱(드롭존 + 처리 옵션 사이드바)을 버리고 시안대로 재작성
+ * 기존 퍼블리싱(드롭존 + 처리 옵션 사이드바)을 버리고 시안대로 재작성
  * ※ 모바일 시안이 없어 ≤1024에서 세로로 쌓고, ≤768은 편집 화면 모바일 시안 규격(모서리 20 · 여백 16)을 준용합니다.
  * ========================================================================== */
 
-/* SVC/Top Bar: 높이 60 · 모서리 24 · 좌 16 / 우 20 */
-.top_bar {
-  @include demo-card;
-  overflow: visible; /* 계정 패널이 카드 밖으로 펼쳐짐 */
+/* SVC/Top Bar 줄: 로고(카드 없음) + 카드 — 간격 32 · 높이 60 */
+.top {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
+  gap: 32rem;
+  flex-shrink: 0;
+
+  @media (max-width: 768px) {
+    justify-content: space-between;
+    gap: var(--spacing-12, 12rem);
+    --demo-logo-w: 113.39rem;
+  }
+}
+
+.top_logo {
+  margin-left: 12rem;
+
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
+}
+
+/* 카드: 높이 60 · 모서리 24 · 좌 16 / 우 20 */
+.top_bar {
+  @include demo-card;
+  overflow: visible; /* 계정 패널이 카드 밖으로 펼쳐짐 */
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
   gap: var(--spacing-12, 12rem);
   height: 60rem;
   padding: 0 var(--spacing-20, 20rem) 0 var(--spacing-16, 16rem);
-  flex-shrink: 0;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+/* MO: 도입 문의 · 로그인 (카드 없이 바탕 위에, 높이 39 · 모서리 20) — 편집 화면 모바일 시안 규격 준용 */
+.top_mo {
+  display: none;
+
+  @media (max-width: 768px) {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8, 8rem);
+    flex: none;
+  }
+}
+
+.mo_inquiry {
+  @include demo-body-strong;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 39rem;
+  padding: 6rem var(--spacing-12, 12rem);
+  border-radius: 20rem;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mo_login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 39rem;
+  padding: 0 var(--spacing-12, 12rem);
+  border-radius: 20rem;
+  background-color: var(--color-surface-white);
+  box-shadow: inset 0 0 0 1px $demo-card-border;
+  /* 시안: 로그인 글자 좌우 4 · 호버 바닥 없이 알약 안에 */
+  > button {
+    margin: 0;
+    padding: 0 4rem;
+    border-radius: 6rem;
+  }
 }
 
 .top_title {

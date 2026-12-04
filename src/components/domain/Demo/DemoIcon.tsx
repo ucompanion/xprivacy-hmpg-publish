@@ -35,7 +35,7 @@ interface DemoIconProps {
 }
 
 /**
- * 데모(SVC) 전용 단색 아이콘 — 2026.12.04 추가
+ * 데모(SVC) 전용 단색 아이콘
  * 시안 SVC/Icon/*는 24 격자 규격이 아니라(16·20·24·28) 공통 스프라이트에 넣지 않고,
  * SVG를 mask로 써서 글자색(currentColor)을 따르게 합니다.
  */

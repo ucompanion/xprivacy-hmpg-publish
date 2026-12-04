@@ -1,5 +1,5 @@
 /**
- * SEO 데이터 (2026.12.04 추가)
+ * SEO 데이터
  * - 페이지별 title · description 과 색인 제외(noindex) 규칙을 한 곳에서 관리합니다.
  * - 클라이언트(src/seo/Seo.tsx)와 빌드 시 사전 렌더링(src/entry-server.tsx)이 같은 데이터를 씁니다.
  * - 운영 도메인은 환경변수 VITE_SITE_URL 로 바꿀 수 있습니다 (canonical · sitemap · OG 절대 주소).
@@ -166,7 +166,8 @@ export const getSeo = (pathname: string): SeoEntry | undefined => {
   const path = normalizePath(pathname);
   if (isNoindexPath(path)) {
     const base = PAGES[path];
-    return { ...(base ?? { title: 'xPrivacy', description: MAIN_DESC }), noindex: true };
+    // 색인 제외 페이지 title 이 'xPrivacy | xPrivacy' 로 중복되지 않도록 fullTitle 지정
+    return { ...(base ?? { title: 'xPrivacy', fullTitle: 'xPrivacy', description: MAIN_DESC }), noindex: true };
   }
   return PAGES[path];
 };

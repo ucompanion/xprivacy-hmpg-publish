@@ -113,19 +113,10 @@ const HISTORY_DATA: Record<string, { date: string; tag: string; content: string 
   ],
   'Demo 첫 화면': [
     { date: '2026.10.07', tag: '[진행중]', content: '데모 전용 레이아웃(DemoLayout) 신설 및 파일 드롭존·처리 옵션 사이드바 퍼블리싱 (이전 시안)' },
-    { date: '2026.12.04', tag: '[수정]', content: '피그마 v2.5 기준 첫 화면 전체 재작성 (기존 DemoHeader 삭제)' },
-    { date: '2026.12.04', tag: '[추가]', content: '이미지/영상 체험 모드 구분 (?mode=)' },
-    { date: '2026.12.04', tag: '[수정]', content: '영상 모드 재생 버튼 제자리 재생/일시정지' },
-    { date: '2026.12.04', tag: '[추가]', content: '로그인 전/후 케이스 (DemoAccount)' },
+    { date: '2026.12.04', tag: '[수정]', content: '피그마 v2.5 기준 첫 화면 개편 (기존 디자인 폐기·전체 재작성, 이미지/영상 체험 모드, 로그인 전/후)' },
   ],
   'Demo 편집 화면': [
-    { date: '2026.12.04', tag: '[추가]', content: '편집 화면 신규 (결과·처리 중 케이스, PC/MO)' },
-    { date: '2026.12.04', tag: '[추가]', content: '영상 재생 컨트롤 (재생·프레임·5초 이동·재생 속도)' },
-    { date: '2026.12.04', tag: '[수정]', content: '왼쪽 설정 열 스크롤·간격 조정' },
-    { date: '2026.12.04', tag: '[추가]', content: '이미지 모드 (재생 컨트롤 없이 비주얼 영역이 전체를 채움)' },
-    { date: '2026.12.04', tag: '[수정]', content: '비주얼 영역 cover 적용' },
-    { date: '2026.12.04', tag: '[수정]', content: '편집 화면 독립 반응형 분기점 1100' },
-    { date: '2026.12.04', tag: '[추가]', content: '로그인 전/후 케이스 (DemoAccount)' },
+    { date: '2026.12.04', tag: '[수정]', content: '피그마 v2.5 기준 편집 화면 개편 (신규 — 결과·처리 중, 이미지/영상 모드, 다운로드 알림, 로그인 전/후, PC/MO)' },
   ],
   'Brochure': [
     { date: '2026.10.15', tag: '[진행중]', content: '페이지 최초 작업 (Draft 초안 반영)' },

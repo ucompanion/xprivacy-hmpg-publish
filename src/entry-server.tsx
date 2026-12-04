@@ -6,7 +6,7 @@ import App from './App'
 import { ORGANIZATION_JSON_LD, NOT_FOUND_SEO, getSeo, isNoindexPath, normalizePath, renderHeadHtml, INDEXABLE_PATHS, KNOWN_PATHS, absoluteUrl } from './seo/seoData'
 
 /**
- * 빌드 시 사전 렌더링용 서버 진입점 (2026.12.04 추가) — scripts/prerender.mjs 가 호출합니다.
+ * 빌드 시 사전 렌더링용 서버 진입점 — scripts/prerender.mjs 가 호출합니다.
  * 페이지별 HTML(본문 + title · meta · canonical · 구조화 데이터)을 만들어 검색엔진·SNS 미리보기가 빈 화면을 보지 않게 합니다.
  */
 

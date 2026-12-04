@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { NOT_FOUND_SEO, buildHeadTags, fullTitleOf, getSeo, normalizePath } from './seoData';
 
 /**
- * 라우트 변경 시 title · meta · canonical 을 갱신합니다 (2026.12.04 추가).
+ * 라우트 변경 시 title · meta · canonical 을 갱신합니다.
  * - 처음 접속한 화면의 태그는 빌드 때 사전 렌더링된 HTML 에 이미 들어 있고, 여기서는 이후 화면 이동 때 같은 태그(data-seo)를 갱신합니다.
  * - 등록되지 않은 주소는 404 안내 페이지이므로 noindex 로 둡니다.
  */

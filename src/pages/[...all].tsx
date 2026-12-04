@@ -4,7 +4,7 @@ import '../components/core/Button/Button.scss';
 import styles from './not-found.module.scss';
 
 /**
- * 404 안내 페이지 (2026.12.04 추가) — 등록되지 않은 모든 주소가 여기로 옵니다.
+ * 404 안내 페이지 — 등록되지 않은 모든 주소가 여기로 옵니다.
  * 배포 시에는 빌드 때 만든 404.html 이 같은 화면을 404 응답 코드로 내려줍니다 (vercel.json 참고).
  */
 export default function NotFound() {

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import DemoLayout from '../layouts/DemoLayout';
 import { DemoAccount } from '../../../components/domain/Demo/DemoAccount';
+import { DemoLogo } from '../../../components/domain/Demo/DemoLogo';
 import { DemoIcon, type DemoIconName } from '../../../components/domain/Demo/DemoIcon';
 import { RESULT_FACES } from '../../../components/domain/Demo/demoFaces';
 import styles from './edit.module.scss';
@@ -52,6 +53,12 @@ const formatTime = (sec: number) => {
 };
 /** 처리 중 → 결과 전환까지의 시뮬레이션 시간 (ms) */
 const MOCK_PROCESS_MS = 2500;
+/** 알림 팝업과 '결과 및 실행' 카드 사이 간격 — 시안은 16이지만, 위 카드(간격 12) 아래 테두리가 팝업 밑으로 비치지 않도록 카드 사이 틈 안으로 내림 */
+const TOAST_GAP = 8;
+/** 모드별 첨부 가능한 파일 형식 (첫 화면과 동일) */
+const ACCEPT = { video: '.mp4,.mov,.avi', image: '.jpg,.jpeg,.png,.gif' } as const;
+/** 다운로드 알림 팝업이 떠 있는 시간 (ms) */
+const TOAST_MS = 2800;
 
 /**
  * Demo · 편집 화면 (Figma 02 · 영상 처리 중 4981:10534 / 03 · 영상 결과 4981:10643 / 03 · 모바일 4981:10748)
@@ -63,14 +70,44 @@ const MOCK_PROCESS_MS = 2500;
 export default function PubDemoEdit() {
   const [searchParams] = useSearchParams();
   const caseParam = searchParams.get('case');
-  // 2026.12.04 추가: 이미지 모드 (?mode=image) — 영상 대신 이미지, 재생 컨트롤 없이 비주얼 영역이 전체를 채움
+  // 이미지 모드(?mode=image): 영상 대신 이미지, 재생 컨트롤 없이 비주얼 영역이 전체를 채움
   const mode = searchParams.get('mode') === 'image' ? 'image' : 'video';
   const isImage = mode === 'image';
   const fileName = searchParams.get('name') ?? DEFAULT_FILE_NAME[mode];
   const demoHome = `/pub/demo/demo?mode=${mode}`;
+  const navigate = useNavigate();
+  // '다른 파일 선택'은 첫 화면 이동이 아니라 파일 첨부 — 고른 파일로 처리 중 → 결과 화면을 다시 진행 (목업이라 실제 업로드·처리는 없음)
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // 같은 파일을 다시 골라도 동작하도록 초기화
+    if (!file) return;
+    const params = new URLSearchParams(searchParams);
+    params.set('mode', mode);
+    params.set('case', 'loading');
+    params.set('auto', '1');
+    params.set('name', file.name);
+    void navigate(`/pub/demo/edit?${params.toString()}`);
+  };
   const auto = searchParams.get('auto') === '1';
 
   const [loading, setLoading] = useState(caseParam === 'loading');
+  // 다운로드 클릭 시 알림 팝업 (피그마 5166:337 · '다운로드를 시작했습니다.') — 퍼블리싱 목업이라 실제 다운로드는 없음
+  const [toast, setToast] = useState(false);
+  /** 팝업 위치: '결과 및 실행' 카드 바로 위(간격 TOAST_GAP) · 카드 오른쪽 끝에 맞춤 — 카드가 스크롤 영역 안에 있어 화면 기준(fixed)으로 계산 */
+  const [toastPos, setToastPos] = useState<{ right: number; bottom: number }>({ right: 16, bottom: 16 });
+  const actionsRef = useRef<HTMLElement>(null);
+  const toastRegionRef = useRef<HTMLDivElement>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+  const showDownloadToast = () => {
+    window.clearTimeout(toastTimer.current);
+    const box = actionsRef.current?.getBoundingClientRect();
+    const area = toastRegionRef.current?.getBoundingClientRect(); // 팝업이 놓이는 고정 영역 기준으로 계산 (모바일 뷰포트 높이 차이 보정)
+    if (box && area) setToastPos({ right: area.right - box.right, bottom: area.bottom - box.top + TOAST_GAP });
+    setToast(true);
+    toastTimer.current = window.setTimeout(() => setToast(false), TOAST_MS);
+  };
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   const [view, setView] = useState<View>('result');
   const [target, setTarget] = useState<Target>('face');
   const [method, setMethod] = useState<Method>('blur');
@@ -195,17 +232,54 @@ export default function PubDemoEdit() {
     </div>
   );
 
-  const fileButtons = (
-    <div className={styles.file_buttons}>
-      <Link to={demoHome} className={styles.btn_file}>다른 파일 선택</Link>
-      <Link to={demoHome} className={styles.btn_file}>샘플 선택</Link>
-    </div>
-  );
+  /** 파일 버튼: PC(헤더 왼쪽, 라벨 '다른 파일') / 모바일(보기 바 왼쪽, 라벨 '다른 파일 선택') */
+  const renderFileButtons = (kind: 'pc' | 'mo') => {
+    const btn = kind === 'pc' ? styles.btn_file_pc : styles.btn_file_mo;
+    return (
+      <>
+        <button type="button" className={btn} onClick={() => fileInputRef.current?.click()}>
+          {kind === 'pc' ? '다른 파일' : '다른 파일 선택'}
+        </button>
+        <Link to={demoHome} className={btn}>샘플 선택</Link>
+      </>
+    );
+  };
 
   return (
     <DemoLayout className={styles.layout}>
-      {/* Header Row: Header A(닫기·파일명·배지) + Header B(PC: 파일 선택 / 보기 전환 / 도입 문의·로그인, MO: 로그인) */}
+      {/* Header Row — PC: [로고 + 파일 버튼] [파일 정보 · 보기 전환 · 도입 문의/로그인 카드] / MO: 로고+도입 문의/로그인 → 파일 정보 카드 → 파일 버튼+보기 전환 */}
       <header className={styles.header_row}>
+        <div className={styles.header_left}>
+          <DemoLogo />
+          <div className={styles.file_buttons_pc}>{renderFileButtons('pc')}</div>
+        </div>
+
+        <div className={styles.header_b}>
+          <div className={styles.file_info}>
+            <p className={styles.file_name} title={fileName}>{fileName}</p>
+            <span className={styles.badge}>{isImage ? '이미지' : '동영상'}</span>
+            <span className={styles.info_gap} aria-hidden="true" />
+            <Link to="/pub/main" className={styles.btn_close_pc} aria-label="홈페이지로 이동">
+              <DemoIcon name="x" size={20} />
+            </Link>
+          </div>
+          {viewToggle}
+          <div className={styles.top_actions}>
+            <Link to="/pub/contact/inquiry" className={styles.btn_inquiry}>도입 문의</Link>
+            <DemoAccount />
+          </div>
+        </div>
+
+        <div className={styles.mo_top}>
+          <DemoLogo />
+          <div className={styles.mo_actions}>
+            <Link to="/pub/contact/inquiry" className={styles.mo_inquiry}>도입 문의</Link>
+            <div className={styles.mo_login}>
+              <DemoAccount variant="mo" />
+            </div>
+          </div>
+        </div>
+
         <div className={styles.header_a}>
           <p className={styles.file_name} title={fileName}>{fileName}</p>
           <span className={styles.badge}>{isImage ? '이미지' : '동영상'}</span>
@@ -213,27 +287,23 @@ export default function PubDemoEdit() {
             <DemoIcon name="x" size={20} />
           </Link>
         </div>
-
-        <div className={styles.header_b}>
-          {fileButtons}
-          {viewToggle}
-          <div className={styles.top_actions}>
-            <Link to="/pub/contact/inquiry" className={styles.btn_inquiry}>도입 문의</Link>
-            {/* 2026.12.04 추가: 로그인 전/후 케이스 (DemoAccount) */}
-            <DemoAccount />
-          </div>
-        </div>
-
-        <div className={styles.header_login_mo}>
-          <DemoAccount variant="mo" />
-        </div>
       </header>
 
-      {/* 모바일: 보기 전환과 파일 선택 */}
+      {/* 모바일: 파일 버튼 + 보기 전환 */}
       <div className={styles.m_bar}>
+        <div className={styles.file_buttons_mo}>{renderFileButtons('mo')}</div>
         {viewToggle}
-        {fileButtons}
       </div>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        className={styles.hidden_input}
+        accept={ACCEPT[mode]}
+        onChange={handleFileChange}
+        tabIndex={-1}
+        aria-hidden="true"
+      />
 
       <main className={styles.body} aria-busy={loading}>
         <div className={styles.left}>
@@ -351,13 +421,13 @@ export default function PubDemoEdit() {
           </section>
 
           {/* 결과 및 실행 */}
-          <section className={`${styles.card} ${styles.actions}`} aria-label="결과 및 실행">
+          <section ref={actionsRef} className={`${styles.card} ${styles.actions}`} aria-label="결과 및 실행">
             <div className={styles.action_buttons}>
               {loading ? (
                 <button type="button" className={`${styles.btn} ${styles.btn_secondary}`} disabled>처리 중</button>
               ) : (
                 <>
-                  <button type="button" className={`${styles.btn} ${styles.btn_primary}`}>
+                  <button type="button" className={`${styles.btn} ${styles.btn_primary}`} onClick={showDownloadToast}>
                     <DemoIcon name="download" size={20} />
                     다운로드
                   </button>
@@ -459,6 +529,16 @@ export default function PubDemoEdit() {
           )}
         </div>
       </main>
+
+      {/* 다운로드 시작 알림 팝업 (스크린리더에는 상태 메시지로 알림) */}
+      <div ref={toastRegionRef} className={styles.toast_region} role="status" aria-live="polite">
+        {toast && (
+          <div className={styles.toast} style={{ right: toastPos.right, bottom: toastPos.bottom }}>
+            <DemoIcon name="check" size={20} className={styles.toast_icon} />
+            <p className={styles.toast_text}>다운로드를 시작했습니다.</p>
+          </div>
+        )}
+      </div>
 
       {/* 처리 중: 화면 전체 딤 + 안내 카드 (Figma 처리 중 · 화면 전체 딤 / 영상 처리 중 안내) */}
       {loading && (
